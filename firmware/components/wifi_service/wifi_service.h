@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include "esp_err.h"
+#include "wifi_config.h"
 
 namespace wifi_service
 {
@@ -26,16 +27,6 @@ namespace wifi_service
         Connected,      ///< WLAN-Verbindung besteht.
         Disconnected,   ///< Verbindung wurde getrennt.
         Error           ///< Schwerwiegender Fehler.
-    };
-
-    /**
-     * @struct Config
-     * @brief WLAN-Konfiguration.
-     */
-    struct Config
-    {
-        const char* ssid;
-        const char* password;
     };
 
     /**
