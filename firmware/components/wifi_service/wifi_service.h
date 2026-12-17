@@ -12,9 +12,21 @@
 #include <cstdint>
 #include "esp_err.h"
 #include "wifi_config.h"
+#include "esp_event.h"
 
 namespace wifi_service
 {
+    ESP_EVENT_DECLARE_BASE(WIFI_SERVICE_EVENT);
+
+    /**
+     * @enum Event
+     * @brief Ereignisse des WLAN-Dienstes.
+     */
+    enum : std::int32_t
+    {
+        WIFI_EVENT_STATE_CHANGED = 0
+    };
+
     /**
      * @enum State
      * @brief Beschreibt den aktuellen Zustand der WLAN-Verbindung.
