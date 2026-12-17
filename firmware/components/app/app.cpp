@@ -123,11 +123,14 @@ namespace
             if (result != pdPASS)
             {
                 task_handle_ = nullptr;
+
+                // Kein automatischer Wiederholungsversuch.
+                // Ein erneuter Start muss ausdrücklich angefordert werden.
                 state_ = app::State::Initialized;
 
                 xSemaphoreGive(mutex_);
 
-                ESP_LOGE(TAG, "Failed to create App task");
+                ESP_LOGE(TAG, "App task creation failed. Error: %d", result);
 
                 return ESP_ERR_NO_MEM;
             }
