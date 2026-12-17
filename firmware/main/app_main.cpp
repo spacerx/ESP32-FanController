@@ -1,4 +1,3 @@
-
 /**
  * @file app_main.cpp
  * @brief Einstiegspunkt der ESP32-Firmware.
@@ -11,7 +10,6 @@
  */
 
 #include "app.h"
-
 #include "esp_log.h"
 
 namespace
