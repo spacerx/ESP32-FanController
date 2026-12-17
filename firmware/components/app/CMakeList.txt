@@ -1,0 +1,10 @@
+
+idf_component_register(
+    SRCS
+        "app.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        freertos
+        esp_system
+)
