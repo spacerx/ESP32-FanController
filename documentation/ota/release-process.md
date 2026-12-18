@@ -1,12 +1,12 @@
-Release-Prozess – ESP32-Matter-Plattform
+# Release-Prozess – ESP32-Matter-Plattform
 
-1. Zielsetzung
+## 1. Zielsetzung
 
 Dieser Prozess beschreibt die Versionsverwaltung, Erstellung und Veröffentlichung von Firmware-Releases.
 
 Die Veröffentlichung erfolgt ausschließlich manuell. Dadurch wird verhindert, dass unfertige Entwicklungsstände versehentlich als Update bereitgestellt werden.
 
-2. Versionsschema
+## 2. Versionsschema
 
 Es wird Semantic Versioning verwendet.
 
@@ -31,7 +31,7 @@ Beispiele
 
 Einmal veröffentlichte Versionsnummern dürfen nicht erneut verwendet werden.
 
-3. Release-Kanäle
+## 3. Release-Kanäle
 
 Es gibt zwei getrennte Updatekanäle.
 
@@ -50,35 +50,36 @@ Stable
 * Darf keine Beta-Firmware installieren.
 * Ist für den regulären Betrieb vorgesehen.
 
-4. Git-Branch-Verwendung
+## 4. Git-Branch-Verwendung
 
-Branch	Verwendung
-main	Stabile und freigegebene Entwicklungsstände
-dev	Entwicklung des Lüftercontrollers
-dev_matter	Entwicklung der wiederverwendbaren Matter- und OTA-Plattform
+| Branch     | Verwendung |
+|------------|------------|
+| main       | Stabile und freigegebene Entwicklungsstände |
+| dev        | Entwicklung des Lüftercontrollers |
+| dev_matter | Entwicklung der wiederverwendbaren Matter- und OTA-Plattform |
 
 Ein Git-Branch ist nicht automatisch ein Release. Ein Release wird erst durch den ausdrücklich gestarteten Release-Prozess erstellt.
 
-5. Manueller Release-Ablauf
+## 5. Manueller Release-Ablauf
 
 Ein Firmware-Release wird ausschließlich durch eine bewusste manuelle Aktion gestartet.
 
 Der geplante Ablauf:
 
-1. Entwicklung und Änderungen abschließen.
-2. Quellcode auf den vorgesehenen Stand bringen.
-3. Firmware mit ESP-IDF kompilieren.
-4. Build-Ergebnis und Firmwaregröße prüfen.
-5. Firmware auf geeigneter Hardware testen.
-6. Release-Workflow in GitHub manuell starten.
-7. Gewünschten Release-Kanal und Versionsnummer festlegen.
-8. Firmwaredatei erzeugen beziehungsweise übernehmen.
-9. manifest.json automatisch erstellen.
-10. SHA-256-Prüfsumme berechnen.
-11. Manifest mit dem privaten Signaturschlüssel signieren.
-12. Firmware, Manifest und Signatur als GitHub-Release veröffentlichen.
+    1. Entwicklung und Änderungen abschließen.
+    2. Quellcode auf den vorgesehenen Stand bringen.
+    3. Firmware mit ESP-IDF kompilieren.
+    4. Build-Ergebnis und Firmwaregröße prüfen.
+    5. Firmware auf geeigneter Hardware testen.
+    6. Release-Workflow in GitHub manuell starten.
+    7. Gewünschten Release-Kanal und Versionsnummer festlegen.
+    8. Firmwaredatei erzeugen beziehungsweise übernehmen.
+    9. manifest.json automatisch erstellen.
+    10. SHA-256-Prüfsumme berechnen.
+    11. Manifest mit dem privaten Signaturschlüssel signieren.
+    12. Firmware, Manifest und Signatur als GitHub-Release veröffentlichen.
 
-6. Release-Dateien
+## 6. Release-Dateien
 
 Jedes Release enthält mindestens:
 
@@ -88,7 +89,7 @@ Jedes Release enthält mindestens:
 
 Die Dateien werden automatisch durch den Release-Prozess erzeugt beziehungsweise bereitgestellt.
 
-7. Sicherheit
+## 7. Sicherheit
 
 * Firmware wird ausschließlich über HTTPS übertragen.
 * Manifest und Signatur werden vor der Installation geprüft.
@@ -98,7 +99,7 @@ Die Dateien werden automatisch durch den Release-Prozess erzeugt beziehungsweise
 * Ein Stable-Gerät akzeptiert ausschließlich Stable-Releases.
 * Ein Update wird erst nach erfolgreicher Prüfung installiert.
 
-8. Fehlerbehandlung
+## 8. Fehlerbehandlung
 
 Wenn eine Prüfung fehlschlägt:
 
@@ -110,7 +111,7 @@ Nach einem erfolgreichen Download wird die neue Firmware in den inaktiven OTA-Sl
 
 Nach dem Neustart erfolgt ein Selbsttest. Bei einem fehlgeschlagenen Start wird das Rollback-Verfahren verwendet.
 
-9. Automatisierung
+## 9. Automatisierung
 
 Die Release-Erstellung soll über GitHub Actions erfolgen.
 
@@ -128,7 +129,7 @@ Er übernimmt folgende Aufgaben:
 
 Der private Signaturschlüssel wird geschützt verwaltet und nicht in das Repository eingecheckt.
 
-10. Grundsatz
+## 10. Grundsatz
 
 Entwicklungsstände werden nicht automatisch veröffentlicht.
 

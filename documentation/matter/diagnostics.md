@@ -1,6 +1,6 @@
-Matter-Diagnosekonzept – ESP32-Matter-Plattform
+# Matter-Diagnosekonzept – ESP32-Matter-Plattform
 
-1. Zielsetzung
+## Zielsetzung
 
 Die Plattform soll neben den normalen Matter-Funktionen möglichst viele standardisierte Diagnoseinformationen bereitstellen.
 
@@ -8,20 +8,20 @@ Ziel ist eine bessere Fehleranalyse und Zustandsüberwachung über ioBroker und 
 
 Die Diagnosefunktionen müssen modular aufgebaut sein und dürfen die eigentliche Gerätefunktion nicht beeinträchtigen.
 
-2. Standardisierte Matter-Diagnose
+## Standardisierte Matter-Diagnose
 
 Folgende Matter-Cluster sollen berücksichtigt werden:
 
-Cluster	Aufgabe
-Basic Information	Hersteller, Modell, Seriennummer und Firmwareversion
-General Diagnostics	Betriebsdauer, Neustartgrund und allgemeine Diagnoseinformationen
-Software Diagnostics	Speicherverbrauch und Softwarezustand
-Wi-Fi Network Diagnostics	WLAN-Verbindungsqualität und Netzwerkdiagnose
-Diagnostic Logs	Bereitstellung von Diagnoseprotokollen
+Cluster Aufgabe
+Basic Information - Hersteller, Modell, Seriennummer und Firmwareversion
+General Diagnostics - Betriebsdauer, Neustartgrund und allgemeine Diagnoseinformationen
+Software Diagnostics - Speicherverbrauch und Softwarezustand
+Wi-Fi Network Diagnostics - WLAN-Verbindungsqualität und Netzwerkdiagnose
+Diagnostic Logs - Bereitstellung von Diagnoseprotokollen
 
 Die tatsächliche Implementierung und Verfügbarkeit wird anhand der verwendeten ESP-Matter-Version geprüft.
 
-3. Geräteinformationen
+## Geräteinformationen
 
 Folgende Informationen sollen bereitgestellt werden:
 
@@ -35,7 +35,7 @@ Folgende Informationen sollen bereitgestellt werden:
 
 Die Werte werden aus einer zentralen Geräteverwaltung bereitgestellt.
 
-4. Lokal gespeicherte Diagnoseinformationen
+## Lokal gespeicherte Diagnoseinformationen
 
 Wichtige Informationen sollen Neustarts überstehen.
 
@@ -49,7 +49,7 @@ Vorgesehene Informationen:
 
 Die Speicherung erfolgt bevorzugt über NVS (Non-Volatile Storage).
 
-5. Ereignisprotokoll
+## Ereignisprotokoll
 
 Zusätzlich soll ein begrenzter Ereignisspeicher vorgesehen werden.
 
@@ -73,7 +73,7 @@ Mögliche Ereignisse:
 * Unerwarteter Neustart
 * Schwerwiegender Gerätefehler
 
-6. Speicherverwaltung
+## Speicherverwaltung
 
 Die Diagnosefunktion muss sparsam mit Flash und RAM umgehen.
 
@@ -87,7 +87,7 @@ Grundsätze:
 
 Die endgültige Speichergröße wird nach dem ersten erfolgreichen Build festgelegt.
 
-7. Diagnose und ioBroker
+## Diagnose und ioBroker
 
 Standardisierte Matter-Diagnoseinformationen werden über Matter bereitgestellt.
 
@@ -101,7 +101,7 @@ Dazu gehören beispielsweise:
 * Interne Fehlercodes
 * Beta-Test-Informationen
 
-8. Fehlerbehandlung
+## Fehlerbehandlung
 
 Die Diagnosefunktion darf niemals die eigentliche Gerätefunktion blockieren.
 
@@ -111,18 +111,18 @@ Bei Speicherproblemen oder Fehlern in der Protokollierung:
 * bleibt die Gerätefunktion aktiv;
 * werden schwerwiegende Fehler möglichst weiterhin im RAM erfasst.
 
-9. Entwicklungsreihenfolge
+## Entwicklungsreihenfolge
 
-1. Neustartgrund erfassen
-2. Geräteinformationen bereitstellen
-3. WLAN-Diagnose integrieren
-4. Allgemeine Matter-Diagnose integrieren
-5. NVS-Speicherung implementieren
-6. Begrenzten Ereignisspeicher implementieren
-7. Diagnoseinformationen in ioBroker testen
-8. Speicherverbrauch messen und optimieren
+a. Neustartgrund erfassen
+b. Geräteinformationen bereitstellen
+c. WLAN-Diagnose integrieren
+d. Allgemeine Matter-Diagnose integrieren
+e. NVS-Speicherung implementieren
+f. Begrenzten Ereignisspeicher implementieren
+g. Diagnoseinformationen in ioBroker testen
+h. Speicherverbrauch messen und optimieren
 
-10. Entwicklungsgrundsatz
+## Entwicklungsgrundsatz
 
 Diagnoseinformationen werden gespeichert, soweit die verfügbaren Ressourcen es zulassen.
 

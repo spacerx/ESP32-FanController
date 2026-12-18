@@ -1,7 +1,6 @@
-
 idf_component_register(
     SRCS
-        "app.cpp“
+        "app.cpp"
     INCLUDE_DIRS
         "."
     REQUIRES
