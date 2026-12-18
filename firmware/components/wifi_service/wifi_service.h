@@ -4,29 +4,19 @@
  * @brief Öffentliche Schnittstelle des WLAN-Dienstes.
  *
  * Kapselt die WLAN-Verbindung und stellt deren Betriebszustand
- * für andere Firmware-Komponenten bereit.
+ * sowie Zustandsänderungen für andere Firmware-Komponenten bereit.
  */
 
 #pragma once
 
 #include <cstdint>
+
 #include "esp_err.h"
-#include "wifi_config.h"
 #include "esp_event.h"
+#include "wifi_config.h"
 
 namespace wifi_service
 {
-    ESP_EVENT_DECLARE_BASE(WIFI_SERVICE_EVENT);
-
-    /**
-     * @enum Event
-     * @brief Ereignisse des WLAN-Dienstes.
-     */
-    enum : std::int32_t
-    {
-        WIFI_EVENT_STATE_CHANGED = 0
-    };
-
     /**
      * @enum State
      * @brief Beschreibt den aktuellen Zustand der WLAN-Verbindung.
@@ -39,6 +29,20 @@ namespace wifi_service
         Connected,      ///< WLAN-Verbindung besteht.
         Disconnected,   ///< Verbindung wurde getrennt.
         Error           ///< Schwerwiegender Fehler.
+    };
+
+    /**
+     * @brief Eigener Event-Bereich des WLAN-Dienstes.
+     */
+    ESP_EVENT_DECLARE_BASE(WIFI_SERVICE_EVENT);
+
+    /**
+     * @enum Event
+     * @brief Ereignisse des WLAN-Dienstes.
+     */
+    enum : std::int32_t
+    {
+        WIFI_EVENT_STATE_CHANGED = 0
     };
 
     /**
