@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS
         "matter_service.cpp"
+        "matter_wifi_adapter.cpp"
     INCLUDE_DIRS
         "."
     REQUIRES
@@ -8,4 +9,5 @@ idf_component_register(
         esp_event
         freertos
         log
+        wifi_service
 )
