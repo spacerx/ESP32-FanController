@@ -2,13 +2,14 @@
 idf_component_register(
     SRCS
         "wifi_service.cpp"
+        "wifi_manager.cpp"
     INCLUDE_DIRS
         "."
     REQUIRES
-        esp_wifi
-        esp_event
-        esp_netif
-        esp_timer
-        freertos
+        nvs_flash
         log
+        esp_wifi
+        esp_netif
+        esp_event
+        esp_http_server
 )

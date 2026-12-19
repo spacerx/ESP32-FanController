@@ -6,5 +6,6 @@ idf_component_register(
         "."
     REQUIRES
         app
+        wifi_service
         log
 )
