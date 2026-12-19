@@ -32,7 +32,7 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 
-#include "lwip/inet.h"
+//#include "lwip/inet.h"
 
 namespace wifi_service
 {
@@ -497,8 +497,11 @@ namespace
                 return result;
             }
 
-            const char* address = ip4addr_ntoa(
-                reinterpret_cast<const ip4_addr_t*>(&ip_info.ip)
+            char address_buffer[16]{};
+            const char* address = esp_ip4addr_ntoa(
+                &ip_info.ip,
+                address_buffer,
+                static_cast<int>(sizeof(address_buffer))
             );
 
             if (address == nullptr)
