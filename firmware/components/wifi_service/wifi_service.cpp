@@ -498,10 +498,11 @@ namespace
             }
 
             char address_buffer[16]{};
+
             const char* address = esp_ip4addr_ntoa(
-                &ip_info.ip,
+                reinterpret_cast<const esp_ip4_addr_t*>(&ip_info.ip),
                 address_buffer,
-                static_cast<int>(sizeof(address_buffer))
+                sizeof(address_buffer)
             );
 
             if (address == nullptr)
