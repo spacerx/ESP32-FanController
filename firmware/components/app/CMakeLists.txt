@@ -7,4 +7,5 @@ idf_component_register(
         freertos
         esp_system
         log
+        wifi_service
 )
