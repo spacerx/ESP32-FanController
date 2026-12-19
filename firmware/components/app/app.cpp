@@ -80,7 +80,7 @@ namespace
 
             xSemaphoreGive(mutex_);
 
-            ESP_LOGI(TAG, "App initialized");
+            ESP_LOGI(TAG, "Application initialized");
 
             return ESP_OK;
         }
@@ -137,7 +137,7 @@ namespace
 
             xSemaphoreGive(mutex_);
 
-            ESP_LOGI(TAG, "App started");
+            ESP_LOGI(TAG, "Application started");
 
             return ESP_OK;
         }

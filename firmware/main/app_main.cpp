@@ -28,7 +28,7 @@ namespace
  */
 extern "C" void app_main(void)
 {
-    ESP_LOGI(TAG, "ESP32 Matter Platform starting");
+    ESP_LOGI(TAG, "ESP32-C3 Platform starting");
 
     ESP_ERROR_CHECK(app::init());
     ESP_ERROR_CHECK(app::start());
