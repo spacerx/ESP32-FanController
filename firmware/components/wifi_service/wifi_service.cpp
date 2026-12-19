@@ -32,7 +32,8 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 
-//#include "lwip/inet.h"
+#include "lwip/inet.h"
+
 namespace wifi_service
 {
     enum class State : std::uint8_t;
