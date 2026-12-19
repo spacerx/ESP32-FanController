@@ -17,7 +17,7 @@
 
 #include "esp_err.h"
 #include "esp_event.h"
-#include "wifi_config.h"
+#include "wifi_manager.h"
 
 namespace wifi_service
 {
@@ -55,7 +55,7 @@ namespace wifi_service
      * @param config WLAN-Konfiguration.
      * @return ESP_OK bei erfolgreicher Initialisierung.
      */
-    esp_err_t init(const Config& config);
+    esp_err_t init(const wifi_manager::Config& config);
 
     /**
      * @brief Startet den WLAN-Verbindungsaufbau.

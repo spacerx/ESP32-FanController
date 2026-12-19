@@ -50,16 +50,18 @@ namespace
 
         /**
          * @brief Initialisiert die WLAN-Infrastruktur und übernimmt
-         *        die Zugangsdaten.
+         *        die Zugangsdaten aus der WLAN-Konfiguration.
          */
-        esp_err_t init(const wifi_service::Config& config)
+        esp_err_t init(const wifi_manager::Config& config)
         {
             if (initialized_)
             {
                 return ESP_ERR_INVALID_STATE;
             }
 
-            if (config.ssid == nullptr || config.password == nullptr)
+            // Sicherstellen, dass SSID und Passwort terminiert sind.
+            if (std::memchr(config.ssid, '\0', sizeof(config.ssid)) == nullptr ||
+                std::memchr(config.password, '\0', sizeof(config.password)) == nullptr)
             {
                 return ESP_ERR_INVALID_ARG;
             }
@@ -367,7 +369,7 @@ namespace
             }
 
             const std::uint32_t delay_ms = std::min(
-                RECONNECT_INITIAL_MS << std::min(reconnect_attempt_, 5U),
+                RECONNECT_INITIAL_MS << std::min<std::uint32_t>(reconnect_attempt_, 5U),
                 RECONNECT_MAX_MS
             );
 
@@ -556,7 +558,7 @@ namespace
 
 namespace wifi_service
 {
-    esp_err_t init(const Config& config)
+    esp_err_t init(const wifi_manager::Config& config)
     {
         return controller.init(config);
     }
