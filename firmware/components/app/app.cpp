@@ -17,6 +17,8 @@
 #include "freertos/event_groups.h"
 #include "freertos/semphr.h"
 
+#include "wifi_service.h"
+
 #include "esp_log.h"
 #include "esp_system.h"
 
@@ -57,6 +59,20 @@ namespace
                 {
                     return ESP_ERR_NO_MEM;
                 }
+            }
+                        
+            // Initialisiert den WLAN-Dienst und lädt die gespeicherte Konfiguration.
+            const esp_err_t wifi_result = wifi_service::init();
+
+            if (wifi_result != ESP_OK)
+            {
+                state_ = app::State::Error;
+                xSemaphoreGive(mutex_);
+
+                ESP_LOGE(TAG, "Wi-Fi service initialization failed: %s",
+                        esp_err_to_name(wifi_result));
+
+                return wifi_result;
             }
 
             xSemaphoreTake(mutex_, portMAX_DELAY);
@@ -105,6 +121,19 @@ namespace
             {
                 xSemaphoreGive(mutex_);
                 return ESP_ERR_INVALID_STATE;
+            }
+
+            // Startet den WLAN-Betrieb.
+            const esp_err_t wifi_result = wifi_service::start();
+
+            if (wifi_result != ESP_OK)
+            {
+                xSemaphoreGive(mutex_);
+
+                ESP_LOGE(TAG, "Wi-Fi service start failed: %s",
+                        esp_err_to_name(wifi_result));
+
+                return wifi_result;
             }
 
             // Zustand vor dem Task-Start setzen, da FreeRTOS
