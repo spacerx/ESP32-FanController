@@ -50,6 +50,22 @@ if errorlevel 1 (
 )
 
 REM ==================================================
+REM Aufruf: Nur Serial Monitor
+REM ==================================================
+
+if /i "%~1"=="monitor" (
+    echo.
+    echo Starte ESP32 Serial Monitor ...
+    echo Port: %ESP32_SERIAL_PORT%
+    echo.
+
+    idf.py -C "%FIRMWARE_DIR%" -B "%BUILD_DIR%" -p "%ESP32_SERIAL_PORT%" monitor
+
+    pause
+    exit /b
+)
+
+REM ==================================================
 REM Aufruf: Flash + Monitor
 REM ==================================================
 
