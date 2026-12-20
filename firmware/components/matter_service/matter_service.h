@@ -15,25 +15,9 @@
 #include "esp_event.h"
 #include "esp_matter.h"
 
-#include "matter_config.h"
 
 namespace matter_service
 {
-    /**
-     * @enum State
-     * @brief Beschreibt den Betriebszustand des Matter-Dienstes.
-     */
-    enum class State : std::uint8_t
-    {
-        Uninitialized,
-        Initialized,
-        Starting,
-        Started,
-        Commissioning,
-        Commissioned,
-        Error
-    };
-
     ESP_EVENT_DECLARE_BASE(MATTER_SERVICE_EVENT);
 
     /**

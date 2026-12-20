@@ -1,7 +1,6 @@
 idf_component_register(
     SRCS
         "matter_service.cpp"
-        "matter-wifi_adapter.cpp"
     INCLUDE_DIRS
         "."
     REQUIRES
