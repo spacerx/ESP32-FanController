@@ -7,6 +7,5 @@ idf_component_register(
     REQUIRES
         app
         wifi_service
-        matter_service
         log
 )
