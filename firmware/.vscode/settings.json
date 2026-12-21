@@ -1,18 +1,4 @@
 {
     "idf.currentSetup": "C:\\esp\\v6.0.2\\esp-idf",
-    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
-    "idf.flashType": "UART",
-    "idf.port": "COM3",
-    "idf.openOcdConfigs": [
-        "board/esp32c3-builtin.cfg"
-    ],
-    "idf.customExtraVars": {
-        "IDF_TARGET": "esp32c3"
-    },
-    "clangd.path": "C:\\Espressif\\tools\\esp-clang\\esp-20.1.1_20250829\\esp-clang\\bin\\clangd.exe",
-    "clangd.arguments": [
-      "--background-index",
-      "--query-driver=**",
-      "--compile-commands-dir=d:\\My-Projects\\VisualStudio_Sources\\repos\\ESP32_FanController\\firmware\\build"
-    ]
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json"
 }
