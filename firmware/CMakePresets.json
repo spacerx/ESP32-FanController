@@ -2,8 +2,8 @@
   "version": 3,
   "configurePresets": [
     {
-      "name": "esp32c3",
-      "displayName": "ESP-IDF 6.1.1 - ESP32-C3",
+      "name": "ESP32-FanController",
+      "displayName": "ESP32-FanController",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
