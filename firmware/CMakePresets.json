@@ -2,22 +2,14 @@
   "version": 3,
   "configurePresets": [
     {
-      "name": "esp-idf-esp32c3",
-      "displayName": "ESP-IDF 6.0.2 - ESP32-C3",
-      "description": "ESP-IDF Build mit Espressif Toolchain",
+      "name": "esp32c3",
+      "displayName": "ESP-IDF 6.1.1 - ESP32-C3",
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build-vs",
+      "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
-        "IDF_TARGET": "esp32c3"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseOptions": {
-            "useCompilerDefaults": false
-          }
-        }
+        "IDF_TARGET": "esp32c3",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     }
   ]
 }
-
