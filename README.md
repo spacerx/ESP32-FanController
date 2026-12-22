@@ -1,4 +1,4 @@
-# ESP32_FanController
+# ESP32-FanController
 
 ESP32-C3 based Smart Fan Controller.
 
