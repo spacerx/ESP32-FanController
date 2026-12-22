@@ -9,7 +9,15 @@
       "binaryDir": "${sourceDir}/build-vs",
       "cacheVariables": {
         "IDF_TARGET": "esp32c3"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "intelliSenseOptions": {
+            "useCompilerDefaults": false
+          }
+        }
       }
     }
   ]
 }
+
