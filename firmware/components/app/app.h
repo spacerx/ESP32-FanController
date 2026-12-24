@@ -1,54 +1,45 @@
 
 /**
  * @file app.h
- * @brief Öffentliche Schnittstelle der zentralen App-Komponente.
+ * @brief Zentrale Anwendung des FanControllers.
  *
- * Stellt Funktionen zur Initialisierung, zum Start und zur
- * Zustandsabfrage der Firmware-Anwendung bereit.
+ * Die App koordiniert die benötigten Dienste des Gerätes.
  *
- * Die interne Implementierung und die verwendeten
- * FreeRTOS-Ressourcen bleiben verborgen.
+ * Die eigentliche WLAN-Verwaltung erfolgt ausschließlich
+ * über den wifi_service.
+ *
+ * Die App greift nicht direkt auf den ESP-IDF-WLAN-Treiber zu.
  */
 
 #pragma once
 
-#include <cstdint>
 #include "esp_err.h"
 
 namespace app
 {
     /**
-     * @enum State
-     * @brief Definiert die übergeordneten Betriebszustände der Firmware.
-     */
-    enum class State : std::uint8_t
-    {
-        Uninitialized,    ///< App wurde noch nicht initialisiert.
-        Initialized,      ///< Initialisierung erfolgreich abgeschlossen.
-        Running,          ///< App wurde erfolgreich gestartet.
-        RestartRequested, ///< Neustart wurde angefordert.
-        Error             ///< Schwerwiegender Systemfehler.
-    };
-
-    /**
-     * @brief Initialisiert die zentrale App-Komponente.
-     * @return ESP_OK bei erfolgreicher Initialisierung.
+     * @brief Initialisiert die Anwendung und ihre benötigten Dienste.
+     *
+     * In dieser Funktion werden die benötigten Komponenten
+     * initialisiert. Die WLAN-Verbindung selbst wird anschließend
+     * über start() gestartet.
+     *
+     * @return ESP_OK bei erfolgreicher Initialisierung,
+     *         andernfalls ein ESP-IDF-Fehlercode.
      */
     esp_err_t init();
 
     /**
-     * @brief Startet die zentrale App-Verarbeitung.
-     * @return ESP_OK bei erfolgreichem Start.
+     * @brief Startet die Anwendung.
+     *
+     * Startet den WLAN-Service und aktiviert vorerst den
+     * Einrichtungsmodus.
+     *
+     * Der Einrichtungsmodus wird später nur dann gestartet,
+     * wenn keine gültige WLAN-Konfiguration vorhanden ist.
+     *
+     * @return ESP_OK bei erfolgreichem Start,
+     *         andernfalls ein ESP-IDF-Fehlercode.
      */
     esp_err_t start();
-
-    /**
-     * @brief Liefert den aktuellen Gesamtzustand der App.
-     */
-    State get_state();
-
-    /**
-     * @brief Fordert einen kontrollierten Neustart des ESP32 an.
-     */
-    esp_err_t request_restart();
 }

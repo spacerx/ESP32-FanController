@@ -1,330 +1,286 @@
 
 /**
  * @file wifi_manager.cpp
- * @brief Implementierung der internen WLAN-Verwaltung.
+ * @brief Implementierung der WLAN-Einrichtungsverwaltung.
  *
- * Verantwortlich für:
- * - Initialisierung des NVS-Zugriffs.
- * - Laden und Speichern der WLAN-Konfiguration.
- * - Prüfung der Konfigurationsdaten.
- * - Verwaltung temporärer Konfigurationsänderungen.
+ * Der Manager übernimmt die Steuerung des temporären Access Points.
+ * Der WLAN-Treiber muss bereits durch den wifi_service initialisiert
+ * und gestartet worden sein.
  *
- * HTTP-Server, Access-Point und WLAN-Scan werden
- * in den nächsten Implementierungsschritten ergänzt.
+ * Die maximale Laufzeit des Einrichtungs-Access-Points beträgt
+ * 180 Sekunden. Nach Ablauf wird automatisch in den Station-Modus
+ * zurückgeschaltet.
+ *
+ * Die Überwachung erfolgt über einen FreeRTOS-Task. Dadurch werden
+ * WLAN-Funktionen nicht direkt aus einem Timer-Callback aufgerufen.
  */
 
 #include "wifi_manager.h"
 
-#include <cstring>
+#include <atomic>
+#include <cstdio>
 
 #include "esp_log.h"
-#include "nvs.h"
-#include "nvs_flash.h"
+#include "esp_wifi.h"
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 namespace
 {
     constexpr char TAG[] = "WIFI_MANAGER";
 
-    constexpr char NVS_NAMESPACE[] = "wifi_config";
-    constexpr char NVS_KEY[] = "config";
-
-    constexpr std::uint8_t CONFIG_VERSION = 1;
-
-    wifi_manager::Config current_config{};
-    wifi_manager::Config pending_config{};
-
-    bool config_available = false;
-    bool pending_available = false;
-    bool initialized = false;
+    /**
+     * @brief Name des Einrichtungs-WLANs.
+     *
+     * Dieser Name wird später bei Bedarf über die Projektkonfiguration
+     * oder die Weboberfläche anpassbar gemacht.
+     */
+    constexpr char AP_SSID[] = "FanController-Setup";
 
     /**
-     * @brief Prüft, ob ein Zeichenfeld nullterminiert ist.
+     * @brief Status des Einrichtungs-Access-Points.
+     *
+     * Der atomare Datentyp ermöglicht den Zugriff sowohl aus dem
+     * aufrufenden Task als auch aus dem Timeout-Task.
      */
-    bool is_terminated(const char* value, std::size_t size)
-    {
-        return std::memchr(value, '\0', size) != nullptr;
-    }
+    std::atomic_bool portal_active{ false };
 
     /**
-     * @brief Prüft die grundlegende Gültigkeit einer Konfiguration.
+     * @brief Handle des Timeout-Tasks.
+     *
+     * Der Task wird beim ersten Start des Portals erstellt und danach
+     * für weitere Einrichtungsvorgänge wiederverwendet.
      */
-    bool is_valid(const wifi_manager::Config& config)
+    TaskHandle_t timeout_task_handle = nullptr;
+
+    /**
+     * @brief Überwacht die Laufzeit des Einrichtungs-Access-Points.
+     *
+     * Der Task wartet zunächst auf eine Benachrichtigung durch
+     * start_portal(). Anschließend beginnt die Überwachung der
+     * maximalen Einrichtungszeit.
+     *
+     * Wird der Task vor Ablauf der Zeit erneut benachrichtigt,
+     * prüft er den aktuellen Portalstatus und wartet gegebenenfalls
+     * erneut.
+     *
+     * Läuft die Zeit vollständig ab, wird der AP abgeschaltet.
+     *
+     * Der Task beendet sich nicht selbst, sondern bleibt für weitere
+     * Einrichtungsvorgänge verfügbar.
+     */
+    void portal_timeout_task(void*)
     {
-        if (config.version != CONFIG_VERSION)
-            return false;
-
-        if (config.ip_mode != wifi_manager::IpMode::Dhcp &&
-            config.ip_mode != wifi_manager::IpMode::Static)
-            return false;
-
-        if (!is_terminated(config.ssid, sizeof(config.ssid)) ||
-            !is_terminated(config.password, sizeof(config.password)) ||
-            !is_terminated(config.ip_address, sizeof(config.ip_address)) ||
-            !is_terminated(config.subnet_mask, sizeof(config.subnet_mask)) ||
-            !is_terminated(config.gateway, sizeof(config.gateway)) ||
-            !is_terminated(config.dns1, sizeof(config.dns1)) ||
-            !is_terminated(config.dns2, sizeof(config.dns2)))
+        while (true)
         {
-            return false;
-        }
+            // Auf den Start eines Einrichtungsvorgangs warten.
+            ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
 
-        if (config.ssid[0] == '\0')
-            return false;
-
-        if (config.ip_mode == wifi_manager::IpMode::Static)
-        {
-            if (config.ip_address[0] == '\0' ||
-                config.subnet_mask[0] == '\0' ||
-                config.gateway[0] == '\0')
+            // Nur bei aktivem Portal beginnt die Zeitüberwachung.
+            while (portal_active.load())
             {
-                return false;
+                const TickType_t timeout_ticks =
+                    pdMS_TO_TICKS(
+                        wifi_manager::PORTAL_TIMEOUT_SECONDS * 1000
+                    );
+
+                // Auf vorzeitiges Beenden oder Zeitablauf warten.
+                const std::uint32_t notification =
+                    ulTaskNotifyTake(pdTRUE, timeout_ticks);
+
+                // Eine Benachrichtigung bedeutet, dass der Status
+                // erneut geprüft werden muss.
+                if (notification > 0)
+                {
+                    continue;
+                }
+
+                // Keine Benachrichtigung: Die Einrichtungszeit ist
+                // abgelaufen. Das Portal wird beendet.
+                if (portal_active.exchange(false))
+                {
+                    ESP_LOGI(TAG, "Setup time expired");
+
+                    const esp_err_t result =
+                        esp_wifi_set_mode(WIFI_MODE_STA);
+
+                    if (result != ESP_OK)
+                    {
+                        ESP_LOGE(
+                            TAG,
+                            "Failed to stop setup AP: %s",
+                            esp_err_to_name(result)
+                        );
+                    }
+                    else
+                    {
+                        ESP_LOGI(TAG, "Setup AP stopped");
+                    }
+                }
+
+                break;
             }
         }
-
-        return true;
-    }
-
-    /**
-     * @brief Lädt die WLAN-Konfiguration aus NVS.
-     */
-    esp_err_t load_config(wifi_manager::Config& config)
-    {
-        nvs_handle_t handle;
-
-        esp_err_t err = nvs_open(
-            NVS_NAMESPACE,
-            NVS_READONLY,
-            &handle
-        );
-
-        if (err != ESP_OK)
-            return err;
-
-        std::size_t size = sizeof(config);
-
-        err = nvs_get_blob(
-            handle,
-            NVS_KEY,
-            &config,
-            &size
-        );
-
-        nvs_close(handle);
-
-        if (err != ESP_OK)
-            return err;
-
-        if (size != sizeof(config))
-            return ESP_ERR_INVALID_SIZE;
-
-        if (!is_valid(config))
-            return ESP_ERR_INVALID_ARG;
-
-        return ESP_OK;
-    }
-
-    /**
-     * @brief Schreibt eine WLAN-Konfiguration in NVS.
-     */
-    esp_err_t store_config(const wifi_manager::Config& config)
-    {
-        if (!is_valid(config))
-            return ESP_ERR_INVALID_ARG;
-
-        nvs_handle_t handle;
-
-        esp_err_t err = nvs_open(
-            NVS_NAMESPACE,
-            NVS_READWRITE,
-            &handle
-        );
-
-        if (err != ESP_OK)
-            return err;
-
-        err = nvs_set_blob(
-            handle,
-            NVS_KEY,
-            &config,
-            sizeof(config)
-        );
-
-        if (err == ESP_OK)
-            err = nvs_commit(handle);
-
-        nvs_close(handle);
-
-        return err;
     }
 }
 
 namespace wifi_manager
 {
-    esp_err_t init()
+    /**
+     * @brief Startet den Einrichtungs-Access-Point.
+     *
+     * Vor dem Start wird der AP-Modus entsprechend dem aktuellen
+     * Verbindungszustand ausgewählt:
+     *
+     * - WIFI_MODE_AP: Nur Einrichtungs-Access-Point.
+     * - WIFI_MODE_APSTA: Access Point und Routerverbindung gleichzeitig.
+     *
+     * Anschließend wird die AP-Konfiguration gesetzt und der
+     * Timeout-Task aktiviert.
+     */
+    esp_err_t start_portal(bool station_connected)
     {
-        if (initialized)
+        // Ein bereits aktives Portal muss nicht erneut gestartet werden.
+        if (portal_active.load())
+        {
+            ESP_LOGW(TAG, "Setup AP is already active");
             return ESP_OK;
-
-        /**
-         * NVS wird nicht automatisch gelöscht oder formatiert.
-         * Fehler bei der Initialisierung werden an den Aufrufer
-         * weitergegeben.
-         */
-        esp_err_t err = nvs_flash_init();
-
-        if (err != ESP_OK)
-        {
-            ESP_LOGE(TAG, "NVS initialization failed: %s",
-                     esp_err_to_name(err));
-
-            return err;
         }
 
-        Config loaded_config{};
+        // Konfiguration des Einrichtungs-Access-Points.
+        wifi_config_t ap_config{};
 
-        err = load_config(loaded_config);
-
-        if (err == ESP_OK)
-        {
-            current_config = loaded_config;
-            config_available = true;
-
-            ESP_LOGI(TAG, "WLAN configuration loaded");
-        }
-        else if (err == ESP_ERR_NVS_NOT_FOUND)
-        {
-            config_available = false;
-
-            ESP_LOGI(TAG, "No WLAN configuration available");
-        }
-        else
-        {
-            ESP_LOGE(TAG, "WLAN configuration could not be loaded: %s",
-                     esp_err_to_name(err));
-
-            return err;
-        }
-
-        initialized = true;
-
-        return ESP_OK;
-    }
-
-    bool has_config()
-    {
-        return config_available;
-    }
-
-    esp_err_t get_config(Config& config)
-    {
-        if (!initialized)
-            return ESP_ERR_INVALID_STATE;
-
-        if (!config_available)
-            return ESP_ERR_NVS_NOT_FOUND;
-
-        config = current_config;
-
-        return ESP_OK;
-    }
-
-    esp_err_t apply_config(const Config& config)
-    {
-        if (!initialized)
-            return ESP_ERR_INVALID_STATE;
-
-        if (!is_valid(config))
-            return ESP_ERR_INVALID_ARG;
-
-        pending_config = config;
-        pending_available = true;
-
-        ESP_LOGI(TAG, "New WLAN configuration received");
-
-        return ESP_OK;
-    }
-
-    esp_err_t save_config(const Config& config)
-    {
-        if (!initialized)
-            return ESP_ERR_INVALID_STATE;
-
-        if (!is_valid(config))
-            return ESP_ERR_INVALID_ARG;
-
-        esp_err_t err = store_config(config);
-
-        if (err != ESP_OK)
-        {
-            ESP_LOGE(TAG, "Saving WLAN configuration failed: %s",
-                     esp_err_to_name(err));
-
-            return err;
-        }
-
-        current_config = config;
-        config_available = true;
-
-        pending_config = {};
-        pending_available = false;
-
-        ESP_LOGI(TAG, "WLAN configuration saved");
-
-        return ESP_OK;
-    }
-
-    esp_err_t discard_config()
-    {
-        if (!initialized)
-            return ESP_ERR_INVALID_STATE;
-
-        pending_config = {};
-        pending_available = false;
-
-        ESP_LOGI(TAG, "Pending WLAN configuration discarded");
-
-        return ESP_OK;
-    }
-
-    esp_err_t clear_config()
-    {
-        if (!initialized)
-            return ESP_ERR_INVALID_STATE;
-
-        nvs_handle_t handle;
-
-        esp_err_t err = nvs_open(
-            NVS_NAMESPACE,
-            NVS_READWRITE,
-            &handle
+        // SSID des Access Points setzen.
+        std::snprintf(
+            reinterpret_cast<char*>(ap_config.ap.ssid),
+            sizeof(ap_config.ap.ssid),
+            "%s",
+            AP_SSID
         );
 
-        if (err != ESP_OK)
-            return err;
+        ap_config.ap.ssid_len = sizeof(AP_SSID) - 1;
 
-        err = nvs_erase_key(handle, NVS_KEY);
+        // WLAN-Kanal und maximale Anzahl gleichzeitiger Clients.
+        ap_config.ap.channel = 1;
+        ap_config.ap.max_connection = 2;
 
-        if (err == ESP_OK)
-            err = nvs_commit(handle);
+        // Für die erste Entwicklungsstufe wird ein offener AP verwendet.
+        // Später sollte der Zugang mit einem Passwort geschützt werden.
+        ap_config.ap.authmode = WIFI_AUTH_OPEN;
 
-        nvs_close(handle);
+        // Den passenden Betriebsmodus auswählen.
+        const wifi_mode_t mode = station_connected
+            ? WIFI_MODE_APSTA
+            : WIFI_MODE_AP;
 
-        if (err == ESP_OK)
+        // WLAN-Betriebsmodus setzen.
+        esp_err_t result = esp_wifi_set_mode(mode);
+
+        if (result != ESP_OK)
         {
-            current_config = {};
-            pending_config = {};
+            ESP_LOGE(
+                TAG,
+                "Failed to set WiFi mode: %s",
+                esp_err_to_name(result)
+            );
 
-            config_available = false;
-            pending_available = false;
-
-            ESP_LOGI(TAG, "WLAN configuration cleared");
+            return result;
         }
 
-        return err;
+        // Konfiguration des Access Points an den WLAN-Treiber übergeben.
+        result = esp_wifi_set_config(WIFI_IF_AP, &ap_config);
+
+        if (result != ESP_OK)
+        {
+            ESP_LOGE(
+                TAG,
+                "Failed to configure setup AP: %s",
+                esp_err_to_name(result)
+            );
+
+            return result;
+        }
+
+        // Timeout-Task bei Bedarf einmalig erstellen.
+        if (timeout_task_handle == nullptr)
+        {
+            if (xTaskCreate(
+                portal_timeout_task,
+                "wifi_ap_timeout",
+                3072,
+                nullptr,
+                5,
+                &timeout_task_handle
+            ) != pdPASS)
+            {
+                timeout_task_handle = nullptr;
+
+                // Der AP darf ohne funktionierende Zeitüberwachung
+                // nicht eingeschaltet bleiben.
+                esp_wifi_set_mode(WIFI_MODE_STA);
+
+                return ESP_ERR_NO_MEM;
+            }
+        }
+
+        // Portal als aktiv markieren und die Zeitüberwachung starten.
+        portal_active.store(true);
+        xTaskNotifyGive(timeout_task_handle);
+
+        ESP_LOGI(TAG, "Setup AP started: %s", AP_SSID);
+
+        return ESP_OK;
     }
 
-    /*
-     * Die folgenden Funktionen werden im nächsten Schritt
-     * mit HTTP-Server, WLAN-Scan und WLAN-Steuerung umgesetzt.
+    /**
+     * @brief Schaltet den Einrichtungs-Access-Point ab.
+     *
+     * Der Timeout-Task wird benachrichtigt, damit er seine aktuelle
+     * Wartephase beendet und auf den nächsten Einrichtungsvorgang
+     * warten kann.
+     *
+     * Der WLAN-Treiber selbst bleibt aktiv.
      */
+    esp_err_t stop_portal()
+    {
+        // Wenn kein Portal aktiv ist, gibt es nichts zu beenden.
+        if (!portal_active.exchange(false))
+        {
+            return ESP_OK;
+        }
+
+        // Timeout-Task über die vorzeitige Beendigung informieren.
+        if (timeout_task_handle != nullptr)
+        {
+            xTaskNotifyGive(timeout_task_handle);
+        }
+
+        // Zurück in den normalen Station-Modus wechseln.
+        const esp_err_t result =
+            esp_wifi_set_mode(WIFI_MODE_STA);
+
+        if (result != ESP_OK)
+        {
+            ESP_LOGE(
+                TAG,
+                "Failed to stop setup AP: %s",
+                esp_err_to_name(result)
+            );
+
+            return result;
+        }
+
+        ESP_LOGI(TAG, "Setup AP stopped");
+
+        return ESP_OK;
+    }
+
+    /**
+     * @brief Liefert den aktuellen Status des Einrichtungs-APs.
+     */
+    bool is_portal_active()
+    {
+        return portal_active.load();
+    }
 }

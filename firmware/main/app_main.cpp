@@ -1,15 +1,13 @@
+
 /**
  * @file app_main.cpp
- * @brief Einstiegspunkt der ESP32-Firmware.
+ * @brief ESP-IDF Programmeinstieg.
  *
- * ESP-IDF ruft app_main() nach der Systeminitialisierung auf.
- *
- * Die Funktion übergibt die Kontrolle an unsere zentrale
- * App-Komponente. Die eigentliche Anwendungslogik befindet
- * sich in der App-Komponente.
+ * Initialisiert und startet die zentrale Anwendung.
  */
 
 #include "app.h"
+
 #include "esp_log.h"
 
 namespace
@@ -18,20 +16,39 @@ namespace
 }
 
 /**
- * @brief ESP-IDF Programmeinstieg.
- *
- * Initialisiert und startet die zentrale App-Steuerung.
- *
- * Bei einem Fehler wird die Firmware über ESP_ERROR_CHECK()
- * angehalten, statt mit einer unvollständigen Initialisierung
- * weiterzulaufen.
+ * @brief Einstiegspunkt der ESP-IDF-Anwendung.
  */
 extern "C" void app_main(void)
 {
-    ESP_LOGI(TAG, "ESP32-C3 Platform starting");
+    ESP_LOGI(TAG, "System startup");
 
-    ESP_ERROR_CHECK(app::init());
-    ESP_ERROR_CHECK(app::start());
+    // Anwendung initialisieren.
+    esp_err_t result = app::init();
 
-    ESP_LOGI(TAG, "Application startup completed");
+    if (result != ESP_OK)
+    {
+        ESP_LOGE(
+            TAG,
+            "Application initialization failed: %s",
+            esp_err_to_name(result)
+        );
+
+        return;
+    }
+
+    // Anwendung starten.
+    result = app::start();
+
+    if (result != ESP_OK)
+    {
+        ESP_LOGE(
+            TAG,
+            "Application startup failed: %s",
+            esp_err_to_name(result)
+        );
+
+        return;
+    }
+
+    ESP_LOGI(TAG, "System startup completed");
 }

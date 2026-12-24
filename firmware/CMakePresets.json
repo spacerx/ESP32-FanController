@@ -9,6 +9,13 @@
       "cacheVariables": {
         "IDF_TARGET": "esp32c3",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "intelliSenseOptions": {
+            "useCompilerDefaults": false
+          }
+        }
       }
     }
   ]

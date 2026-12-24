@@ -1,139 +1,69 @@
 
 /**
  * @file wifi_manager.h
- * @brief Interne Verwaltung des WLAN-Setup- und Konfigurationssystems.
+ * @brief Verwaltung des WLAN-Einrichtungszugangs.
  *
- * Verantwortlich für:
- * - Verwaltung und Speicherung der WLAN-Konfiguration.
- * - NVS-Zugriff.
- * - Einrichtung und Verwaltung des Setup-Portals.
- * - HTTP-Server und Bereitstellung der Weboberfläche.
- * - Suche nach verfügbaren WLAN-Netzwerken.
- * - Verarbeitung und Validierung neuer Konfigurationen.
+ * Der WLAN-Manager ist für den temporären Access Point zuständig,
+ * über den das Gerät erstmals oder erneut eingerichtet werden kann.
  *
- * Die öffentliche Schnittstelle des WLAN-Dienstes wird
- * ausschließlich über wifi_service bereitgestellt.
+ * Der WLAN-Treiber wird zuvor vom wifi_service initialisiert.
+ * Der Manager verwendet den bereits gestarteten Treiber und übernimmt
+ * ausschließlich die Steuerung des Einrichtungs-Access-Points.
+ *
+ * Funktionen:
+ * - Access Point aktivieren
+ * - Access Point deaktivieren
+ * - Maximale Einrichtungszeit überwachen
+ *
+ * Das Webportal und die Konfigurationsverwaltung werden später ergänzt.
  */
 
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-
 #include "esp_err.h"
+#include <cstdint>
 
 namespace wifi_manager
 {
     /**
-     * @brief IP-Konfigurationsmodus.
-     */
-    enum class IpMode : std::uint8_t
-    {
-        Dhcp = 0,
-        Static = 1
-    };
-
-    /**
-     * @brief WLAN-Konfiguration.
+     * @brief Maximale Laufzeit des Einrichtungs-Access-Points.
      *
-     * Enthält sämtliche Einstellungen für die WLAN-Verbindung.
+     * Nach Ablauf dieser Zeit wird der Access Point automatisch
+     * abgeschaltet.
      */
-    struct Config
-    {
-        std::uint8_t version;
-        IpMode ip_mode;
-
-        char ssid[33];
-        char password[65];
-
-        char ip_address[16];
-        char subnet_mask[16];
-        char gateway[16];
-        char dns1[16];
-        char dns2[16];
-    };
+    constexpr std::uint32_t PORTAL_TIMEOUT_SECONDS = 180;
 
     /**
-     * @brief Informationen über ein gefundenes WLAN-Netzwerk.
-     */
-    struct Network
-    {
-        char ssid[33];
-        std::int8_t rssi;
-        std::uint8_t channel;
-        bool encrypted;
-    };
-
-    /**
-     * @brief Initialisiert den WLAN-Manager.
+     * @brief Startet den Einrichtungs-Access-Point.
      *
-     * Initialisiert NVS und lädt eine vorhandene Konfiguration.
+     * Der bereits initialisierte und gestartete WLAN-Treiber wird
+     * verwendet. Besteht bereits eine Verbindung zum Router, wird
+     * der kombinierte APSTA-Modus aktiviert.
      *
-     * @return ESP_OK bei erfolgreicher Initialisierung.
-     */
-    esp_err_t init();
-
-    /**
-     * @brief Prüft, ob eine gültige Konfiguration vorhanden ist.
-     */
-    bool has_config();
-
-    /**
-     * @brief Liefert die aktuell gespeicherte Konfiguration.
-     */
-    esp_err_t get_config(Config& config);
-
-    /**
-     * @brief Startet das Setup-Portal.
+     * @param station_connected
+     *        true, wenn bereits eine Verbindung zum Router besteht.
+     *        false, wenn das Gerät noch nicht verbunden ist.
      *
-     * Der WLAN-Access-Point wird durch den WLAN-Dienst bereitgestellt.
+     * @return ESP_OK bei erfolgreichem Start,
+     *         andernfalls ein ESP-IDF-Fehlercode.
      */
-    esp_err_t start_portal();
+    esp_err_t start_portal(bool station_connected);
 
     /**
-     * @brief Beendet HTTP-Server und Setup-Portal.
+     * @brief Beendet den Einrichtungs-Access-Point.
+     *
+     * Der WLAN-Betrieb wird anschließend wieder auf den
+     * Station-Modus zurückgestellt.
+     *
+     * @return ESP_OK bei erfolgreicher Abschaltung,
+     *         andernfalls ein ESP-IDF-Fehlercode.
      */
     esp_err_t stop_portal();
 
     /**
-     * @brief Startet eine Suche nach verfügbaren WLAN-Netzwerken.
-     */
-    esp_err_t start_scan();
-
-    /**
-     * @brief Liefert die Ergebnisse der letzten Netzwerksuche.
+     * @brief Prüft, ob der Einrichtungs-Access-Point aktiv ist.
      *
-     * @param networks Zielpuffer für die Netzwerkergebnisse.
-     * @param capacity Maximale Anzahl der Einträge.
-     * @param count Anzahl der tatsächlich gelieferten Einträge.
+     * @return true, wenn der Einrichtungs-AP aktiv ist.
      */
-    esp_err_t get_scan_results(
-        Network* networks,
-        std::size_t capacity,
-        std::size_t& count
-    );
-
-    /**
-     * @brief Übernimmt eine neue Konfiguration aus dem Webportal.
-     *
-     * Die neue Konfiguration wird zunächst geprüft und an
-     * den WLAN-Dienst zur Verbindungsprüfung übergeben.
-     * Die bisherige NVS-Konfiguration bleibt erhalten.
-     */
-    esp_err_t apply_config(const Config& config);
-
-    /**
-     * @brief Speichert eine erfolgreich geprüfte Konfiguration.
-     */
-    esp_err_t save_config(const Config& config);
-
-    /**
-     * @brief Verwirft eine noch nicht bestätigte Konfiguration.
-     */
-    esp_err_t discard_config();
-
-    /**
-     * @brief Löscht die dauerhaft gespeicherte Konfiguration.
-     */
-    esp_err_t clear_config();
+    bool is_portal_active();
 }

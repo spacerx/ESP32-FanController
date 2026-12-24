@@ -2,80 +2,56 @@
 /**
  * @file wifi_service.h
  * @brief Öffentliche Schnittstelle des WLAN-Dienstes.
+ *
+ * Der WLAN-Dienst ist die zentrale Komponente für die WLAN-Funktion
+ * des Gerätes.
+ *
+ * Er initialisiert die benötigten ESP-IDF-Netzwerkkomponenten und
+ * den WLAN-Treiber.
+ *
+ * Die Einrichtung über einen Access Point wird an den wifi_manager
+ * übergeben.
  */
 
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-
 #include "esp_err.h"
-#include "esp_event.h"
-#include "wifi_manager.h"
 
 namespace wifi_service
 {
-    enum class State : std::uint8_t
-    {
-        Uninitialized,
-        Initialized,
-        Connecting,
-        Connected,
-        Disconnected,
-        PortalActive,
-        Error
-    };
-
-    ESP_EVENT_DECLARE_BASE(WIFI_SERVICE_EVENT);
-
-    enum : std::int32_t
-    {
-        WIFI_EVENT_STATE_CHANGED = 0
-    };
-
     /**
-     * @brief Initialisiert WLAN-Dienst und WLAN-Manager.
+     * @brief Initialisiert die WLAN-Infrastruktur.
      *
-     * Lädt die gespeicherte Konfiguration über wifi_manager.
-     * Bei fehlender Konfiguration wird der Einrichtungsmodus gestartet.
+     * Initialisiert:
+     * - NVS
+     * - ESP-NETIF
+     * - Default Event Loop
+     * - WLAN-Netzwerkschnittstellen
+     * - WLAN-Treiber
+     *
+     * Der WLAN-Treiber wird hier noch nicht gestartet.
+     *
+     * @return ESP_OK bei erfolgreicher Initialisierung.
      */
     esp_err_t init();
 
     /**
-     * @brief Startet den WLAN-Betrieb.
+     * @brief Startet den WLAN-Treiber.
+     *
+     * Voraussetzung ist eine erfolgreiche Initialisierung
+     * durch init().
+     *
+     * @return ESP_OK bei erfolgreichem Start.
      */
     esp_err_t start();
 
     /**
-     * @brief Startet den Access-Point für die Einrichtung.
+     * @brief Startet den Einrichtungsmodus.
      *
-     * Wird intern vom wifi_manager benötigt.
+     * Der Manager übernimmt die Aktivierung des Access Points
+     * und die Überwachung der maximalen Einrichtungszeit.
+     *
+     * @return ESP_OK bei erfolgreichem Start.
      */
-    esp_err_t start_setup_ap();
-
-    /**
-     * @brief Beendet den Einrichtungs-Access-Point.
-     */
-    esp_err_t stop_setup_ap();
-
-    /**
-     * @brief Übernimmt eine neue WLAN-Konfiguration und prüft
-     *        die Verbindung, bevor sie dauerhaft gespeichert wird.
-     */
-    esp_err_t apply_config(const wifi_manager::Config& config);
-
-    /**
-     * @brief Liefert den aktuellen WLAN-Zustand.
-     */
-    State get_state();
-
-    /**
-     * @brief Prüft, ob eine WLAN-Verbindung besteht.
-     */
-    bool is_connected();
-
-    /**
-     * @brief Liefert die aktuelle IPv4-Adresse.
-     */
-    esp_err_t get_ip_address(char* buffer, std::size_t buffer_size);
+    esp_err_t start_setup();
 }
