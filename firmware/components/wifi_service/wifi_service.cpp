@@ -86,11 +86,7 @@ namespace wifi_service
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "NVS initialization failed: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "NVS initialization failed: %s", esp_err_to_name(result));
 
             return result;
         }
@@ -100,11 +96,7 @@ namespace wifi_service
 
         if (result != ESP_OK && result != ESP_ERR_INVALID_STATE)
         {
-            ESP_LOGE(
-                TAG,
-                "ESP-NETIF initialization failed: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "ESP-NETIF initialization failed: %s", esp_err_to_name(result));
 
             return result;
         }
@@ -114,11 +106,7 @@ namespace wifi_service
 
         if (result != ESP_OK && result != ESP_ERR_INVALID_STATE)
         {
-            ESP_LOGE(
-                TAG,
-                "Event loop creation failed: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "Event loop creation failed: %s", esp_err_to_name(result));
 
             return result;
         }
@@ -152,11 +140,7 @@ namespace wifi_service
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "WiFi driver initialization failed: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "WiFi driver initialization failed: %s", esp_err_to_name(result));
 
             return result;
         }
@@ -166,11 +150,7 @@ namespace wifi_service
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "Failed to set initial WiFi mode: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "Failed to set initial WiFi mode: %s", esp_err_to_name(result));
 
             return result;
         }
@@ -208,11 +188,7 @@ namespace wifi_service
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "WiFi driver start failed: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "WiFi driver start failed: %s", esp_err_to_name(result));
 
             return result;
         }

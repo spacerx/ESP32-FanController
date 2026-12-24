@@ -80,14 +80,10 @@ namespace
             // Nur bei aktivem Portal beginnt die Zeitüberwachung.
             while (portal_active.load())
             {
-                const TickType_t timeout_ticks =
-                    pdMS_TO_TICKS(
-                        wifi_manager::PORTAL_TIMEOUT_SECONDS * 1000
-                    );
+                const TickType_t timeout_ticks = pdMS_TO_TICKS(wifi_manager::PORTAL_TIMEOUT_SECONDS * 1000);
 
                 // Auf vorzeitiges Beenden oder Zeitablauf warten.
-                const std::uint32_t notification =
-                    ulTaskNotifyTake(pdTRUE, timeout_ticks);
+                const std::uint32_t notification = ulTaskNotifyTake(pdTRUE, timeout_ticks);
 
                 // Eine Benachrichtigung bedeutet, dass der Status
                 // erneut geprüft werden muss.
@@ -102,16 +98,11 @@ namespace
                 {
                     ESP_LOGI(TAG, "Setup time expired");
 
-                    const esp_err_t result =
-                        esp_wifi_set_mode(WIFI_MODE_STA);
+                    const esp_err_t result = esp_wifi_set_mode(WIFI_MODE_STA);
 
                     if (result != ESP_OK)
                     {
-                        ESP_LOGE(
-                            TAG,
-                            "Failed to stop setup AP: %s",
-                            esp_err_to_name(result)
-                        );
+                        ESP_LOGE(TAG, "Failed to stop setup AP: %s", esp_err_to_name(result));
                     }
                     else
                     {
@@ -152,12 +143,7 @@ namespace wifi_manager
         wifi_config_t ap_config{};
 
         // SSID des Access Points setzen.
-        std::snprintf(
-            reinterpret_cast<char*>(ap_config.ap.ssid),
-            sizeof(ap_config.ap.ssid),
-            "%s",
-            AP_SSID
-        );
+        std::snprintf(reinterpret_cast<char*>(ap_config.ap.ssid), sizeof(ap_config.ap.ssid), "%s", AP_SSID);
 
         ap_config.ap.ssid_len = sizeof(AP_SSID) - 1;
 
@@ -170,20 +156,14 @@ namespace wifi_manager
         ap_config.ap.authmode = WIFI_AUTH_OPEN;
 
         // Den passenden Betriebsmodus auswählen.
-        const wifi_mode_t mode = station_connected
-            ? WIFI_MODE_APSTA
-            : WIFI_MODE_AP;
+        const wifi_mode_t mode = station_connected ? WIFI_MODE_APSTA : WIFI_MODE_AP;
 
         // WLAN-Betriebsmodus setzen.
         esp_err_t result = esp_wifi_set_mode(mode);
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "Failed to set WiFi mode: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "Failed to set WiFi mode: %s", esp_err_to_name(result));
 
             return result;
         }
@@ -193,26 +173,14 @@ namespace wifi_manager
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "Failed to configure setup AP: %s",
-                esp_err_to_name(result)
-            );
-
+            ESP_LOGE(TAG, "Failed to configure setup AP: %s", esp_err_to_name(result));
             return result;
         }
 
         // Timeout-Task bei Bedarf einmalig erstellen.
         if (timeout_task_handle == nullptr)
         {
-            if (xTaskCreate(
-                portal_timeout_task,
-                "wifi_ap_timeout",
-                3072,
-                nullptr,
-                5,
-                &timeout_task_handle
-            ) != pdPASS)
+            if (xTaskCreate(portal_timeout_task, "wifi_ap_timeout", 3072, nullptr, 5, &timeout_task_handle) != pdPASS)
             {
                 timeout_task_handle = nullptr;
 
@@ -262,11 +230,7 @@ namespace wifi_manager
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "Failed to stop setup AP: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "Failed to stop setup AP: %s", esp_err_to_name(result));
 
             return result;
         }
