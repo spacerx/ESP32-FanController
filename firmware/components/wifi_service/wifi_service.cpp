@@ -221,6 +221,6 @@ namespace wifi_service
             return ESP_ERR_INVALID_STATE;
         }
 
-        return wifi_manager::start_ap(false);
+        return wifi_manager::start_portal(false);
     }
 }

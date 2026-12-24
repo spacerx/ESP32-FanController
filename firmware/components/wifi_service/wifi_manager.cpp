@@ -178,7 +178,7 @@ namespace wifi_manager
         // Timeout-Task bei Bedarf einmalig erstellen.
         if (timeout_handle == nullptr)
         {
-            if (xTaskCreate(timeout_task, "wifi_ap_timeout", 3072, nullptr, 5, &timeout_handle) != pdPASS)
+            if (xTaskCreate(ap_timeout_task, "wifi_ap_timeout", 3072, nullptr, 5, &timeout_handle) != pdPASS)
             {
                 timeout_handle = nullptr;
 

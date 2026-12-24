@@ -43,7 +43,7 @@ namespace wifi_manager
      *
      * @return ESP_OK bei erfolgreichem Start, andernfalls ein ESP-IDF-Fehlercode.
      */
-    esp_err_t start_ap(bool station_connected);
+    esp_err_t start_portal(bool station_connected);
 
     /**
      * @brief Beendet den Einrichtungs-Access-Point.
@@ -52,12 +52,12 @@ namespace wifi_manager
      *
      * @return ESP_OK bei erfolgreicher Abschaltung, andernfalls ein ESP-IDF-Fehlercode.
      */
-    esp_err_t stop_ap();
+    esp_err_t stop_portal();
 
     /**
      * @brief Prüft, ob der Einrichtungs-Access-Point aktiv ist.
      *
      * @return true, wenn der Einrichtungs-AP aktiv ist.
      */
-    bool ap_active();
+    bool portal_active();
 }
