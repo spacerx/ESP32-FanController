@@ -1,15 +1,11 @@
-
 /**
  * @file app.cpp
  * @brief Implementierung der zentralen Anwendung.
  *
  * Die App koordiniert die einzelnen Dienste des FanControllers.
- *
- * Die WLAN-Funktionen werden ausschließlich über den
- * wifi_service angesprochen.
- *
- * Die App kennt weder die interne WLAN-Treiberverwaltung
- * noch die Implementierung des Einrichtungsportals.
+ * Die WLAN-Funktionen werden ausschließlich über den wifi_service angesprochen.
+ * Die App kennt weder die interne WLAN-Treiberverwaltung noch die Implementierung
+ * des Einrichtungsportals.
  */
 
 #include "app.h"
@@ -37,10 +33,8 @@ namespace app
     /**
      * @brief Initialisiert die Anwendung.
      *
-     * Der WLAN-Service wird als erste benötigte Komponente
-     * initialisiert.
-     *
-     * Weitere Dienste können später an dieser Stelle ergänzt werden.
+     * Der WLAN-Service wird als erste benötigte Komponente initialisiert. Weitere Dienste können
+     * später an dieser Stelle ergänzt werden.
      */
     esp_err_t init()
     {
@@ -56,11 +50,7 @@ namespace app
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "WiFi service initialization failed: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "WiFi service initialization failed: %s", esp_err_to_name(result));
 
             return result;
         }
@@ -75,13 +65,10 @@ namespace app
     /**
      * @brief Startet die Anwendung.
      *
-     * Zunächst wird der WLAN-Treiber gestartet.
-     * Anschließend wird der Einrichtungsmodus aktiviert.
-     *
-     * Der automatische Start des Einrichtungsmodus ist vorerst
-     * nur für die Entwicklungsphase vorgesehen. Sobald die
-     * Konfigurationsspeicherung vorhanden ist, entscheidet der
-     * WLAN-Service anhand der gespeicherten Daten über den Start.
+     * Zunächst wird der WLAN-Treiber gestartet. Anschließend wird der Einrichtungsmodus aktiviert.
+     * Der automatische Start des Einrichtungsmodus ist vorerst nur für die Entwicklungsphase
+     * vorgesehen. Sobald die Konfigurationsspeicherung vorhanden ist, entscheidet der WLAN-Service
+     * anhand der gespeicherten Daten über den Start.
      */
     esp_err_t start()
     {
@@ -103,12 +90,8 @@ namespace app
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "WiFi service start failed: %s",
-                esp_err_to_name(result)
-            );
-
+            ESP_LOGE(TAG, "WiFi service start failed: %s", esp_err_to_name(result));
+            
             return result;
         }
 
@@ -117,11 +100,7 @@ namespace app
 
         if (result != ESP_OK)
         {
-            ESP_LOGE(
-                TAG,
-                "WiFi setup start failed: %s",
-                esp_err_to_name(result)
-            );
+            ESP_LOGE(TAG, "WiFi setup start failed: %s", esp_err_to_name(result));
 
             return result;
         }

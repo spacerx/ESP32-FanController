@@ -1,16 +1,12 @@
-
 /**
  * @file wifi_manager.cpp
  * @brief Implementierung der WLAN-Einrichtungsverwaltung.
  *
  * Der Manager übernimmt die Steuerung des temporären Access Points. Der WLAN-Treiber muss bereits
  * durch den wifi_service initialisiert und gestartet worden sein.
- *
  * Die maximale Laufzeit des Einrichtungs-Access-Points beträgt 180 Sekunden. Nach Ablauf wird
- * automatisch in den Station-Modus zurückgeschaltet.
- *
- * Die Überwachung erfolgt über einen FreeRTOS-Task. Dadurch werden WLAN-Funktionen nicht direkt
- * aus einem Timer-Callback aufgerufen.
+ *  automatisch in den Station-Modus zurückgeschaltet. Die Überwachung erfolgt über einen
+ *  FreeRTOS-Task. Dadurch werden WLAN-Funktionen nicht direkt aus einem Timer-Callback aufgerufen.
  */
 
 #include "wifi_manager.h"
@@ -31,42 +27,35 @@ namespace
     /**
      * @brief Name des Einrichtungs-WLANs.
      *
-     * Dieser Name wird später bei Bedarf über die Projektkonfiguration oder die
-     * Weboberfläche anpassbar gemacht.
+     * Dieser Name wird später bei Bedarf über die Projektkonfiguration oder die Weboberfläche
+     * anpassbar gemacht.
      */
     constexpr char AP_SSID[] = "FanController-Setup";
 
     /**
      * @brief Status des Einrichtungs-Access-Points.
      *
-     * Der atomare Datentyp ermöglicht den Zugriff sowohl aus dem
-     * aufrufenden Task als auch aus dem Timeout-Task.
+     * Der atomare Datentyp ermöglicht den Zugriff sowohl aus dem aufrufenden Task als auch aus dem
+     * Timeout-Task.
      */
     std::atomic_bool ap_active{ false };
 
     /**
      * @brief Handle des Timeout-Tasks.
      *
-     * Der Task wird beim ersten Start des Portals erstellt und danach
-     * für weitere Einrichtungsvorgänge wiederverwendet.
+     * Der Task wird beim ersten Start des Portals erstellt und danach für weitere
+     * Einrichtungsvorgänge wiederverwendet.
      */
     TaskHandle_t timeout_handle = nullptr;
 
     /**
      * @brief Überwacht die Laufzeit des Einrichtungs-Access-Points.
      *
-     * Der Task wartet zunächst auf eine Benachrichtigung durch
-     * start_ap(). Anschließend beginnt die Überwachung der
-     * maximalen Einrichtungszeit.
-     *
-     * Wird der Task vor Ablauf der Zeit erneut benachrichtigt,
-     * prüft er den aktuellen Portalstatus und wartet gegebenenfalls
-     * erneut.
-     *
+     * Der Task wartet zunächst auf eine Benachrichtigung durch start_ap(). Anschließend beginnt die
+     * Überwachung der maximalen Einrichtungszeit. Wird der Task vor Ablauf der Zeit erneut
+     * benachrichtigt, prüft er den aktuellen Portalstatus und wartet gegebenenfalls erneut.
      * Läuft die Zeit vollständig ab, wird der AP abgeschaltet.
-     *
-     * Der Task beendet sich nicht selbst, sondern bleibt für weitere
-     * Einrichtungsvorgänge verfügbar.
+     * Der Task beendet sich nicht selbst, sondern bleibt für weitere Einrichtungsvorgänge verfügbar.
      */
     void ap_timeout_task(void*)
     {
@@ -83,15 +72,13 @@ namespace
                 // Auf vorzeitiges Beenden oder Zeitablauf warten.
                 const std::uint32_t notification = ulTaskNotifyTake(pdTRUE, timeout_ticks);
 
-                // Eine Benachrichtigung bedeutet, dass der Status
-                // erneut geprüft werden muss.
+                // Eine Benachrichtigung bedeutet, dass der Status erneut geprüft werden muss.
                 if (notification > 0)
                 {
                     continue;
                 }
 
-                // Keine Benachrichtigung: Die Einrichtungszeit ist
-                // abgelaufen. Das Portal wird beendet.
+                // Keine Benachrichtigung: Die Einrichtungszeit ist abgelaufen. Das Portal wird beendet.
                 if (ap_active.exchange(false))
                 {
                     ESP_LOGI(TAG, "Setup time expired");
@@ -119,14 +106,12 @@ namespace wifi_manager
     /**
      * @brief Startet den Einrichtungs-Access-Point.
      *
-     * Vor dem Start wird der AP-Modus entsprechend dem aktuellen
-     * Verbindungszustand ausgewählt:
+     * Vor dem Start wird der AP-Modus entsprechend dem aktuellen Verbindungszustand ausgewählt:
      *
      * - WIFI_MODE_AP: Nur Einrichtungs-Access-Point.
      * - WIFI_MODE_APSTA: Access Point und Routerverbindung gleichzeitig.
      *
-     * Anschließend wird die AP-Konfiguration gesetzt und der
-     * Timeout-Task aktiviert.
+     * Anschließend wird die AP-Konfiguration gesetzt und der Timeout-Task aktiviert.
      */
     esp_err_t start_portal(bool station_connected)
     {
@@ -134,6 +119,7 @@ namespace wifi_manager
         if (ap_active.load())
         {
             ESP_LOGW(TAG, "Setup AP is already active");
+            
             return ESP_OK;
         }
 
@@ -172,6 +158,7 @@ namespace wifi_manager
         if (result != ESP_OK)
         {
             ESP_LOGE(TAG, "Failed to configure setup AP: %s", esp_err_to_name(result));
+            
             return result;
         }
 
@@ -182,8 +169,7 @@ namespace wifi_manager
             {
                 timeout_handle = nullptr;
 
-                // Der AP darf ohne funktionierende Zeitüberwachung
-                // nicht eingeschaltet bleiben.
+                // Der AP darf ohne funktionierende Zeitüberwachung nicht eingeschaltet bleiben.
                 esp_wifi_set_mode(WIFI_MODE_STA);
 
                 return ESP_ERR_NO_MEM;
@@ -202,10 +188,8 @@ namespace wifi_manager
     /**
      * @brief Schaltet den Einrichtungs-Access-Point ab.
      *
-     * Der Timeout-Task wird benachrichtigt, damit er seine aktuelle
-     * Wartephase beendet und auf den nächsten Einrichtungsvorgang
-     * warten kann.
-     *
+     * Der Timeout-Task wird benachrichtigt, damit er seine aktuelle Wartephase beendet und auf den
+     * nächsten Einrichtungsvorgang warten kann.
      * Der WLAN-Treiber selbst bleibt aktiv.
      */
     esp_err_t stop_portal()
@@ -223,8 +207,7 @@ namespace wifi_manager
         }
 
         // Zurück in den normalen Station-Modus wechseln.
-        const esp_err_t result =
-            esp_wifi_set_mode(WIFI_MODE_STA);
+        const esp_err_t result = esp_wifi_set_mode(WIFI_MODE_STA);
 
         if (result != ESP_OK)
         {

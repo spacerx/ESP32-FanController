@@ -1,13 +1,11 @@
-
 /**
  * @file wifi_manager.h
  * @brief Verwaltung des WLAN-Einrichtungszugangs.
  *
  * Der WLAN-Manager ist für den temporären Access Point zuständig, über den das Gerät erstmals oder
  * erneut eingerichtet werden kann.
- *
  * Der WLAN-Treiber wird zuvor vom wifi_service initialisiert. Der Manager verwendet den bereits
- * gestarteten Treiber und übernimmt ausschließlich die Steuerung des Einrichtungs-Access-Points.
+*  gestarteten Treiber und übernimmt ausschließlich die Steuerung des Einrichtungs-Access-Points.
  *
  * Funktionen:
  * - Access Point aktivieren
@@ -37,9 +35,8 @@ namespace wifi_manager
      * Der bereits initialisierte und gestartete WLAN-Treiber wird verwendet. Besteht bereits eine
      * Verbindung zum Router, wird der kombinierte APSTA-Modus aktiviert.
      *
-     * @param station_connected
-     *        true, wenn bereits eine Verbindung zum Router besteht.
-     *        false, wenn das Gerät noch nicht verbunden ist.
+     * @param station_connected -  true, wenn bereits eine Verbindung zum Router besteht.
+     *                          - false, wenn das Gerät noch nicht verbunden ist.
      *
      * @return ESP_OK bei erfolgreichem Start, andernfalls ein ESP-IDF-Fehlercode.
      */

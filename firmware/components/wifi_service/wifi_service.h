@@ -1,16 +1,10 @@
-
 /**
  * @file wifi_service.h
  * @brief Öffentliche Schnittstelle des WLAN-Dienstes.
  *
- * Der WLAN-Dienst ist die zentrale Komponente für die WLAN-Funktion
- * des Gerätes.
- *
- * Er initialisiert die benötigten ESP-IDF-Netzwerkkomponenten und
- * den WLAN-Treiber.
- *
- * Die Einrichtung über einen Access Point wird an den wifi_manager
- * übergeben.
+ * Der WLAN-Dienst ist die zentrale Komponente für die WLAN-Funktion des Gerätes.
+ * Er initialisiert die benötigten ESP-IDF-Netzwerkkomponenten und den WLAN-Treiber.
+ * Die Einrichtung über einen Access Point wird an den wifi_manager übergeben.
  */
 
 #pragma once
@@ -38,8 +32,7 @@ namespace wifi_service
     /**
      * @brief Startet den WLAN-Treiber.
      *
-     * Voraussetzung ist eine erfolgreiche Initialisierung
-     * durch init().
+     * Voraussetzung ist eine erfolgreiche Initialisierung durch init().
      *
      * @return ESP_OK bei erfolgreichem Start.
      */
@@ -48,8 +41,8 @@ namespace wifi_service
     /**
      * @brief Startet den Einrichtungsmodus.
      *
-     * Der Manager übernimmt die Aktivierung des Access Points
-     * und die Überwachung der maximalen Einrichtungszeit.
+     * Der Manager übernimmt die Aktivierung des Access Points und die Überwachung der maximalen
+     * Einrichtungszeit.
      *
      * @return ESP_OK bei erfolgreichem Start.
      */

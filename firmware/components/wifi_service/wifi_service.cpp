@@ -1,19 +1,13 @@
-
 /**
  * @file wifi_service.cpp
  * @brief Implementierung des zentralen WLAN-Dienstes.
  *
- * Der WLAN-Dienst ist für die grundlegende Initialisierung und
- * Bereitstellung des WLAN-Treibers verantwortlich.
- *
- * Er erstellt die benötigten Netzwerkinterfaces und initialisiert
- * den ESP-IDF-WLAN-Treiber.
- *
+ * Der WLAN-Dienst ist für die grundlegende Initialisierung und Bereitstellung des WLAN-Treibers
+ * verantwortlich. Er erstellt die benötigten Netzwerkinterfaces und initialisiert den
+ * ESP-IDF-WLAN-Treiber.
  * Die Verwaltung des Einrichtungs-Access-Points wird an den
- * wifi_manager delegiert.
- *
- * Der WLAN-Treiber wird vom Service verwaltet und bleibt auch dann
- * aktiv, wenn der Einrichtungs-Access-Point abgeschaltet wird.
+ * wifi_manager delegiert. Der WLAN-Treiber wird vom Service verwaltet und bleibt auch dann aktiv,
+ * wenn der Einrichtungs-Access-Point abgeschaltet wird.
  */
 
 #include "wifi_service.h"
@@ -32,16 +26,15 @@ namespace
     /**
      * @brief Netzwerkinterface für den normalen Routerbetrieb.
      *
-     * Über dieses Interface wird später die Verbindung zum Router
-     * hergestellt.
+     * Über dieses Interface wird später die Verbindung zum Router hergestellt.
      */
     esp_netif_t* sta_netif = nullptr;
 
     /**
      * @brief Netzwerkinterface für den Einrichtungs-Access-Point.
      *
-     * Dieses Interface stellt unter anderem die IP-Adresse und den
-     * DHCP-Server des Einrichtungsnetzes bereit.
+     * Dieses Interface stellt unter anderem die IP-Adresse und den DHCP-Server des
+     * Einrichtungsnetzes bereit.
      */
     esp_netif_t* ap_netif = nullptr;
 
@@ -117,18 +110,19 @@ namespace wifi_service
         if (sta_netif == nullptr)
         {
             ESP_LOGE(TAG, "Failed to create STA network interface");
+            
             return ESP_FAIL;
         }
 
         // Netzwerkinterface für den Einrichtungs-Access-Point erstellen.
         //
-        // Dadurch werden auch die benötigten AP-Netzwerkfunktionen
-        // einschließlich des DHCP-Servers bereitgestellt.
+        // Dadurch werden auch die benötigten AP-Netzwerkfunktionen einschließlich des DHCP-Servers bereitgestellt.
         ap_netif = esp_netif_create_default_wifi_ap();
 
         if (ap_netif == nullptr)
         {
             ESP_LOGE(TAG, "Failed to create AP network interface");
+            
             return ESP_FAIL;
         }
 
@@ -165,8 +159,7 @@ namespace wifi_service
     /**
      * @brief Startet den zuvor initialisierten WLAN-Treiber.
      *
-     * Der Treiber wird nur einmal gestartet. Der WLAN-Modus ist
-     * zunächst auf Station eingestellt.
+     * Der Treiber wird nur einmal gestartet. Der WLAN-Modus ist zunächst auf Station eingestellt.
      *
      * @return ESP_OK bei erfolgreichem Start.
      */
@@ -203,14 +196,10 @@ namespace wifi_service
     /**
      * @brief Aktiviert den Einrichtungsmodus.
      *
-     * Der Service übergibt die Steuerung des Einrichtungs-APs
-     * an den wifi_manager.
-     *
-     * In dieser ersten Entwicklungsstufe wird davon ausgegangen,
-     * dass noch keine Station-Verbindung besteht.
-     *
-     * Sobald die normale Routerverbindung implementiert ist,
-     * wird hier der tatsächliche Verbindungsstatus übergeben.
+     * Der Service übergibt die Steuerung des Einrichtungs-APs an den wifi_manager.
+     * In dieser ersten Entwicklungsstufe wird davon ausgegangen, dass noch keine Station-Verbindung
+     * besteht. Sobald die normale Routerverbindung implementiert ist, wird hier der tatsächliche
+     * Verbindungsstatus übergeben.
      */
     esp_err_t start_setup()
     {
@@ -218,6 +207,7 @@ namespace wifi_service
         if (!started)
         {
             ESP_LOGE(TAG, "Cannot start setup: WiFi driver is not running");
+            
             return ESP_ERR_INVALID_STATE;
         }
 

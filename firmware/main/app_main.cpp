@@ -1,4 +1,3 @@
-
 /**
  * @file app_main.cpp
  * @brief ESP-IDF Programmeinstieg.
@@ -27,11 +26,7 @@ extern "C" void app_main(void)
 
     if (result != ESP_OK)
     {
-        ESP_LOGE(
-            TAG,
-            "Application initialization failed: %s",
-            esp_err_to_name(result)
-        );
+        ESP_LOGE(TAG, "Application initialization failed: %s", esp_err_to_name(result));
 
         return;
     }
@@ -41,11 +36,7 @@ extern "C" void app_main(void)
 
     if (result != ESP_OK)
     {
-        ESP_LOGE(
-            TAG,
-            "Application startup failed: %s",
-            esp_err_to_name(result)
-        );
+        ESP_LOGE(TAG, "Application startup failed: %s", esp_err_to_name(result));
 
         return;
     }
