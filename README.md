@@ -17,3 +17,4 @@ ESP32-C3 based Smart Fan Controller.
 - 2x ATC Semitec 104GT-2
 - 12V PWM fan
 - WS2812B LED strip
+
