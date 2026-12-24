@@ -50,13 +50,13 @@ namespace
      * Der Task wird beim ersten Start des Portals erstellt und danach
      * für weitere Einrichtungsvorgänge wiederverwendet.
      */
-    TaskHandle_t timeout_task_handle = nullptr;
+    TaskHandle_t timeout_handle = nullptr;
 
     /**
      * @brief Überwacht die Laufzeit des Einrichtungs-Access-Points.
      *
      * Der Task wartet zunächst auf eine Benachrichtigung durch
-     * start_portal(). Anschließend beginnt die Überwachung der
+     * start_ap(). Anschließend beginnt die Überwachung der
      * maximalen Einrichtungszeit.
      *
      * Wird der Task vor Ablauf der Zeit erneut benachrichtigt,
@@ -128,7 +128,7 @@ namespace wifi_manager
      * Anschließend wird die AP-Konfiguration gesetzt und der
      * Timeout-Task aktiviert.
      */
-    esp_err_t start_ap(bool station_connected)
+    esp_err_t start_portal(bool station_connected)
     {
         // Ein bereits aktives Portal muss nicht erneut gestartet werden.
         if (ap_active.load())
@@ -176,11 +176,11 @@ namespace wifi_manager
         }
 
         // Timeout-Task bei Bedarf einmalig erstellen.
-        if (timeout_task_handle == nullptr)
+        if (timeout_handle == nullptr)
         {
-            if (xTaskCreate(portal_timeout_task, "wifi_ap_timeout", 3072, nullptr, 5, &timeout_task_handle) != pdPASS)
+            if (xTaskCreate(timeout_task, "wifi_ap_timeout", 3072, nullptr, 5, &timeout_handle) != pdPASS)
             {
-                timeout_task_handle = nullptr;
+                timeout_handle = nullptr;
 
                 // Der AP darf ohne funktionierende Zeitüberwachung
                 // nicht eingeschaltet bleiben.
@@ -192,7 +192,7 @@ namespace wifi_manager
 
         // AP als aktiv markieren und die Zeitüberwachung starten.
         ap_active.store(true);
-        xTaskNotifyGive(timeout_task_handle);
+        xTaskNotifyGive(timeout_handle);
 
         ESP_LOGI(TAG, "Setup AP started: %s", AP_SSID);
 
@@ -208,7 +208,7 @@ namespace wifi_manager
      *
      * Der WLAN-Treiber selbst bleibt aktiv.
      */
-    esp_err_t stop_ap()
+    esp_err_t stop_portal()
     {
         // Wenn kein Portal aktiv ist, gibt es nichts zu beenden.
         if (!ap_active.exchange(false))
@@ -217,9 +217,9 @@ namespace wifi_manager
         }
 
         // Timeout-Task über die vorzeitige Beendigung informieren.
-        if (timeout_task_handle != nullptr)
+        if (timeout_handle != nullptr)
         {
-            xTaskNotifyGive(timeout_task_handle);
+            xTaskNotifyGive(timeout_handle);
         }
 
         // Zurück in den normalen Station-Modus wechseln.
@@ -241,7 +241,7 @@ namespace wifi_manager
     /**
      * @brief Liefert den aktuellen Status des Einrichtungs-APs.
      */
-    bool ap_active()
+    bool portal_active()
     {
         return ap_active.load();
     }
