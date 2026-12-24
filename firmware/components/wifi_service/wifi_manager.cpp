@@ -3,16 +3,14 @@
  * @file wifi_manager.cpp
  * @brief Implementierung der WLAN-Einrichtungsverwaltung.
  *
- * Der Manager übernimmt die Steuerung des temporären Access Points.
- * Der WLAN-Treiber muss bereits durch den wifi_service initialisiert
- * und gestartet worden sein.
+ * Der Manager übernimmt die Steuerung des temporären Access Points. Der WLAN-Treiber muss bereits
+ * durch den wifi_service initialisiert und gestartet worden sein.
  *
- * Die maximale Laufzeit des Einrichtungs-Access-Points beträgt
- * 180 Sekunden. Nach Ablauf wird automatisch in den Station-Modus
- * zurückgeschaltet.
+ * Die maximale Laufzeit des Einrichtungs-Access-Points beträgt 180 Sekunden. Nach Ablauf wird
+ * automatisch in den Station-Modus zurückgeschaltet.
  *
- * Die Überwachung erfolgt über einen FreeRTOS-Task. Dadurch werden
- * WLAN-Funktionen nicht direkt aus einem Timer-Callback aufgerufen.
+ * Die Überwachung erfolgt über einen FreeRTOS-Task. Dadurch werden WLAN-Funktionen nicht direkt
+ * aus einem Timer-Callback aufgerufen.
  */
 
 #include "wifi_manager.h"
@@ -33,8 +31,8 @@ namespace
     /**
      * @brief Name des Einrichtungs-WLANs.
      *
-     * Dieser Name wird später bei Bedarf über die Projektkonfiguration
-     * oder die Weboberfläche anpassbar gemacht.
+     * Dieser Name wird später bei Bedarf über die Projektkonfiguration oder die
+     * Weboberfläche anpassbar gemacht.
      */
     constexpr char AP_SSID[] = "FanController-Setup";
 
@@ -44,7 +42,7 @@ namespace
      * Der atomare Datentyp ermöglicht den Zugriff sowohl aus dem
      * aufrufenden Task als auch aus dem Timeout-Task.
      */
-    std::atomic_bool portal_active{ false };
+    std::atomic_bool ap_active{ false };
 
     /**
      * @brief Handle des Timeout-Tasks.
@@ -70,15 +68,15 @@ namespace
      * Der Task beendet sich nicht selbst, sondern bleibt für weitere
      * Einrichtungsvorgänge verfügbar.
      */
-    void portal_timeout_task(void*)
+    void ap_timeout_task(void*)
     {
         while (true)
         {
             // Auf den Start eines Einrichtungsvorgangs warten.
             ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
 
-            // Nur bei aktivem Portal beginnt die Zeitüberwachung.
-            while (portal_active.load())
+            // Nur bei aktivem AP beginnt die Zeitüberwachung.
+            while (ap_active.load())
             {
                 const TickType_t timeout_ticks = pdMS_TO_TICKS(wifi_manager::PORTAL_TIMEOUT_SECONDS * 1000);
 
@@ -94,7 +92,7 @@ namespace
 
                 // Keine Benachrichtigung: Die Einrichtungszeit ist
                 // abgelaufen. Das Portal wird beendet.
-                if (portal_active.exchange(false))
+                if (ap_active.exchange(false))
                 {
                     ESP_LOGI(TAG, "Setup time expired");
 
@@ -130,10 +128,10 @@ namespace wifi_manager
      * Anschließend wird die AP-Konfiguration gesetzt und der
      * Timeout-Task aktiviert.
      */
-    esp_err_t start_portal(bool station_connected)
+    esp_err_t start_ap(bool station_connected)
     {
         // Ein bereits aktives Portal muss nicht erneut gestartet werden.
-        if (portal_active.load())
+        if (ap_active.load())
         {
             ESP_LOGW(TAG, "Setup AP is already active");
             return ESP_OK;
@@ -192,8 +190,8 @@ namespace wifi_manager
             }
         }
 
-        // Portal als aktiv markieren und die Zeitüberwachung starten.
-        portal_active.store(true);
+        // AP als aktiv markieren und die Zeitüberwachung starten.
+        ap_active.store(true);
         xTaskNotifyGive(timeout_task_handle);
 
         ESP_LOGI(TAG, "Setup AP started: %s", AP_SSID);
@@ -210,10 +208,10 @@ namespace wifi_manager
      *
      * Der WLAN-Treiber selbst bleibt aktiv.
      */
-    esp_err_t stop_portal()
+    esp_err_t stop_ap()
     {
         // Wenn kein Portal aktiv ist, gibt es nichts zu beenden.
-        if (!portal_active.exchange(false))
+        if (!ap_active.exchange(false))
         {
             return ESP_OK;
         }
@@ -243,8 +241,8 @@ namespace wifi_manager
     /**
      * @brief Liefert den aktuellen Status des Einrichtungs-APs.
      */
-    bool is_portal_active()
+    bool ap_active()
     {
-        return portal_active.load();
+        return ap_active.load();
     }
 }
