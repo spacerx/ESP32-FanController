@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#20252b">
+    <title>FanController – WLAN-Einrichtung</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/wifi_setup.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>FanController</h1>
+            <p>WLAN-Einrichtung</p>
+        </header>
+
+        <section class="card" aria-labelledby="wifi-heading">
+            <h2 id="wifi-heading">WLAN-Verbindung</h2>
+
+            <div class="status" aria-live="polite">
+                <span class="status-label">Gerätestatus:</span>
+                <span id="connection-status">Warte auf Status ...</span>
+            </div>
+
+            <div class="network-header">
+                <h3>Verfügbare WLAN-Netze</h3>
+                <button id="refresh-button" class="button button-secondary" type="button">
+                    Aktualisieren
+                </button>
+            </div>
+
+            <div id="network-list" class="network-list" aria-live="polite">
+                <p class="placeholder">WLAN-Netze werden gesucht ...</p>
+            </div>
+
+            <div class="form-group">
+                <label for="wifi-ssid">WLAN-Name (SSID)</label>
+                <input type="text" id="wifi-ssid" name="ssid" maxlength="32" autocomplete="off" placeholder="WLAN auswählen oder eingeben">
+            </div>
+
+            <div class="form-group">
+                <label for="wifi-password">WLAN-Passwort</label>
+                <input type="password" id="wifi-password" name="password" maxlength="64" autocomplete="new-password" placeholder="WLAN-Passwort eingeben">
+            </div>
+
+            <section class="ip-configuration" aria-labelledby="ip-heading">
+                <h3 id="ip-heading">IP-Konfiguration</h3>
+
+                <label class="toggle-row" for="ip-dhcp">
+                    <input class="toggle-input" type="checkbox" id="ip-dhcp" checked>
+                    <span class="toggle-control" aria-hidden="true"></span>
+                    <span class="toggle-label">IP-Adresse automatisch beziehen (DHCP)</span>
+                </label>
+
+                <div id="static-ip-settings" class="static-ip-settings" hidden>
+                    <h4>Statische IP-Konfiguration</h4>
+
+                    <div class="form-group">
+                        <label for="wifi-ip">IP-Adresse</label>
+                        <input type="text" id="wifi-ip" inputmode="decimal" placeholder="192.168.1.50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wifi-netmask">Subnetzmaske</label>
+                        <input type="text" id="wifi-netmask" inputmode="decimal" value="255.255.255.0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wifi-gateway">Gateway</label>
+                        <input type="text" id="wifi-gateway" inputmode="decimal" placeholder="192.168.1.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wifi-dns">DNS-Server (optional)</label>
+                        <input type="text" id="wifi-dns" inputmode="decimal" placeholder="192.168.1.1">
+                    </div>
+                </div>
+            </section>
+
+            <button id="connect-button" class="button button-primary" type="button" disabled>
+                Verbindung herstellen
+            </button>
+
+            <div id="message" class="message" role="status" aria-live="polite"></div>
+        </section>
+
+        <footer class="footer">FanController WLAN-Setup</footer>
+    </main>
+</body>
+</html>
