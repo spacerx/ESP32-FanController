@@ -2,48 +2,82 @@
 setlocal EnableExtensions
 
 REM ============================================================
-REM ESP-IDF 6.1.1 - Visual Studio Launcher and External Tools
+REM ESP-IDF - Visual Studio Launcher and External Tools
 REM ============================================================
 
 REM Internal worker mode: same BAT file, separate CMD instance.
 if /i "%~1"=="--worker" goto worker
 
-REM Project directories
+REM Project root is always one level above the scripts directory.
 for %%I in ("%~dp0..") do set "PROJECT_DIR=%%~fI"
+
+REM Read configuration from the adjacent INI-style config file.
+set "CONFIG_FILE=%~dp0ESP32-DevEnv-Start.config"
+if not exist "%CONFIG_FILE%" (
+    echo ERROR: Configuration file not found: %CONFIG_FILE%
+    exit /b 1
+)
+
+for /f "usebackq tokens=1,* delims==" %%A in (`
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^
+    "$section=''; Get-Content -LiteralPath '%CONFIG_FILE%' | ForEach-Object { $line=$_.Trim(); if ($line -match '^\[(.+)\]$') { $section=$Matches[1]; return }; if ($line -match '^\s*[#;]' -or $line -notmatch '=') { return }; $parts=$line -split '=',2; $key=$parts[0].Trim(); $value=$parts[1].Trim(); if ($section -eq 'Project' -and $key -eq 'Projekt_arbeitspfad') { 'PROJECT_WORKPATH=' + $value }; if ($section -eq 'ESP-IDF' -and $key -in @('IDF_PATH','IDF_TOOLS_PATH','IDF_PYTHON_ENV_PATH')) { $key + '=' + $value }; if ($section -eq 'VisualStudio' -and $key -eq 'VS_PATH') { 'VS_PATH=' + $value }; if ($section -eq 'ESP32' -and $key -eq 'SERIAL_PORT') { 'ESP32_SERIAL_PORT=' + $value } }"
+`) do set "%%A=%%B"
+
+REM Compose the optional Visual Studio workspace path.
+if defined PROJECT_WORKPATH (
+    for %%I in ("%PROJECT_DIR%\%PROJECT_WORKPATH%") do set "WORKSPACE_DIR=%%~fI"
+)
+
+REM Firmware paths remain relative to the repository root.
 set "FIRMWARE_DIR=%PROJECT_DIR%\firmware"
 set "BUILD_DIR=%FIRMWARE_DIR%\build"
 
-REM ESP-IDF configuration
-set "IDF_PATH=C:\esp\v6.1.1\esp-idf"
-set "IDF_TOOLS_PATH=C:\Espressif"
-set "IDF_PYTHON_ENV_PATH=C:\Espressif\tools\python\v6.1.1\venv"
-set "ESP32_SERIAL_PORT=COM3"
+REM Validate required configuration values.
+if not defined IDF_PATH (
+    echo ERROR: IDF_PATH is missing in %CONFIG_FILE%
+    exit /b 1
+)
+if not defined IDF_TOOLS_PATH (
+    echo ERROR: IDF_TOOLS_PATH is missing in %CONFIG_FILE%
+    exit /b 1
+)
+if not defined IDF_PYTHON_ENV_PATH (
+    echo ERROR: IDF_PYTHON_ENV_PATH is missing in %CONFIG_FILE%
+    exit /b 1
+)
+if not defined VS_PATH (
+    echo ERROR: VS_PATH is missing in %CONFIG_FILE%
+    exit /b 1
+)
+if not defined ESP32_SERIAL_PORT (
+    echo ERROR: SERIAL_PORT is missing in %CONFIG_FILE%
+    exit /b 1
+)
 
-REM Visual Studio
-set "VS_PATH=C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\devenv.exe"
-
-REM Check common installation
+REM Check ESP-IDF installation.
 if not exist "%IDF_PATH%\export.bat" (
-    echo ERROR: ESP-IDF export.bat not found.
+    echo ERROR: ESP-IDF export.bat not found: %IDF_PATH%\export.bat
     exit /b 1
 )
 
-if not exist "%FIRMWARE_DIR%\CMakeLists.txt" (
-    echo ERROR: Firmware CMakeLists.txt not found.
-    exit /b 1
-)
-
-REM Activate ESP-IDF environment
+REM Activate ESP-IDF environment.
 call "%IDF_PATH%\export.bat"
 if errorlevel 1 (
     echo ERROR: ESP-IDF activation failed.
     exit /b 1
 )
 
-REM Start Visual Studio when no action argument is supplied
+REM Starting without an action only launches Visual Studio.
+REM No firmware directory or CMakeLists.txt check is required here.
 if "%~1"=="" goto start_visual_studio
 
-REM Dispatch Visual Studio External Tools actions
+REM External tool actions require a valid firmware project.
+if not exist "%FIRMWARE_DIR%\CMakeLists.txt" (
+    echo ERROR: Firmware CMakeLists.txt not found: %FIRMWARE_DIR%\CMakeLists.txt
+    exit /b 1
+)
+
+REM Dispatch Visual Studio External Tools actions.
 if /i "%~1"=="flash-monitor" goto flash_monitor
 if /i "%~1"=="monitor" goto monitor
 if /i "%~1"=="build" goto build
@@ -60,9 +94,14 @@ if not exist "%VS_PATH%" (
 
 echo.
 echo ESP-IDF environment activated.
-echo Project: %PROJECT_DIR%
+if defined WORKSPACE_DIR (
+    echo Workspace: %WORKSPACE_DIR%
+    start "" "%VS_PATH%" "%WORKSPACE_DIR%"
+) else (
+    echo Workspace: not configured; opening Visual Studio without a path.
+    start "" "%VS_PATH%"
+)
 echo.
-start "" "%VS_PATH%" "%PROJECT_DIR%"
 endlocal
 exit /b 0
 
