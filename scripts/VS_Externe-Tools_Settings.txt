@@ -1,0 +1,21 @@
+Visual Studio – Externe Tools
+
+Für alle drei Einträge gelten dieselben Grundeinstellungen:
+
+Einstellung              | Wert
+-------------------------------------------------
+Titel                    | Siehe jeweilige Aktion
+Befehl                   | cmd.exe
+Argumente                | Siehe Tabelle unten
+Anfangsverzeichnis       | $(SolutionDir)
+Ausgabefenster verwenden | Aktiviert
+-------------------------------------------------
+
+Aufrufparameter:
+
+Titel                   | Argumente
+--------------------------------------------------------------------------------------------------
+ESP32 – Build           | /d /c call ""$(SolutionDir)scripts\ESP32-DevEnv-Start.bat" build
+ESP32 – Monitor         | /d /c call ""$(SolutionDir)scripts\ESP32-DevEnv-Start.bat" monitor
+ESP32 – Flash + Monitor | /d /c call ""$(SolutionDir)scripts\ESP32-DevEnv-Start.bat" flash-monitor
+--------------------------------------------------------------------------------------------------
