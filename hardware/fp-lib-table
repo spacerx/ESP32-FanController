@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Module[srx]") (type "KiCad") (uri "${KICAD_USER_FOOTPRINT_DIR}/Module[srx].pretty") (options "") (descr ""))
+)
