@@ -18,10 +18,13 @@ if not exist "%CONFIG_FILE%" (
     exit /b 1
 )
 
-for /f "usebackq tokens=1,* delims==" %%A in (`
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^
-    "$section=''; Get-Content -LiteralPath '%CONFIG_FILE%' | ForEach-Object { $line=$_.Trim(); if ($line -match '^\[(.+)\]$') { $section=$Matches[1]; return }; if ($line -match '^\s*[#;]' -or $line -notmatch '=') { return }; $parts=$line -split '=',2; $key=$parts[0].Trim(); $value=$parts[1].Trim(); if ($section -eq 'Project' -and $key -eq 'Projekt_arbeitspfad') { 'PROJECT_WORKPATH=' + $value }; if ($section -eq 'ESP-IDF' -and $key -in @('IDF_PATH','IDF_TOOLS_PATH','IDF_PYTHON_ENV_PATH')) { $key + '=' + $value }; if ($section -eq 'VisualStudio' -and $key -eq 'VS_PATH') { 'VS_PATH=' + $value }; if ($section -eq 'ESP32' -and $key -eq 'SERIAL_PORT') { 'ESP32_SERIAL_PORT=' + $value } }"
-`) do set "%%A=%%B"
+REM Read the INI values. Keys must be unique in the config file.
+for /f "tokens=1,* delims==" %%A in ('findstr /b /c:"Projekt_arbeitspfad=" "%CONFIG_FILE%"') do set "PROJECT_WORKPATH=%%B"
+for /f "tokens=1,* delims==" %%A in ('findstr /b /c:"IDF_PATH=" "%CONFIG_FILE%"') do set "IDF_PATH=%%B"
+for /f "tokens=1,* delims==" %%A in ('findstr /b /c:"IDF_TOOLS_PATH=" "%CONFIG_FILE%"') do set "IDF_TOOLS_PATH=%%B"
+for /f "tokens=1,* delims==" %%A in ('findstr /b /c:"IDF_PYTHON_ENV_PATH=" "%CONFIG_FILE%"') do set "IDF_PYTHON_ENV_PATH=%%B"
+for /f "tokens=1,* delims==" %%A in ('findstr /b /c:"VS_PATH=" "%CONFIG_FILE%"') do set "VS_PATH=%%B"
+for /f "tokens=1,* delims==" %%A in ('findstr /b /c:"SERIAL_PORT=" "%CONFIG_FILE%"') do set "ESP32_SERIAL_PORT=%%B"
 
 REM Compose the optional Visual Studio workspace path.
 if defined PROJECT_WORKPATH (
