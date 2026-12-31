@@ -26,3 +26,14 @@ __pycache__/
 Thumbs.db
 .DS_Store
 
+# KiCad local settings
+*.kicad_prl
+
+# KiCad lock files
+*.lck
+
+# KiCad backups
+*-backups/
+
+# Temporary files
+*.tmp
